@@ -1,0 +1,653 @@
+/*
+ * The `wp.media` "Brawnbase Library" picker tab (Phase 4 sessions
+ * 4.10b/4.10c), on the product UI since `plans/phase_12.md` `12.10a`
+ * (`docs/adr/0088` d1 as amended): every colour, size and radius is a
+ * `--brawnbase-*` token from `brand-tokens.css`. `admin.css` does not load
+ * in the media modal, so the controls this tab renders are styled here,
+ * scoped to `.brawnbase-dam-picker`. Same
+ * "native-vs-branded class boundary" rule `admin.css` follows: WP's real
+ * `.media-frame`/`.media-frame-content`/`.media-sidebar`/
+ * `.media-frame-toolbar` chrome stays untouched, the router tabs included
+ * (d1: the modal's frame is WordPress's). This file styles only our OWN
+ * tab's content (`.brawnbase-dam-picker`, rendered inside the native
+ * `.media-frame-content` region). Color
+ * TOKENS live in the shared `brand-tokens.css` (this file's enqueue
+ * dependency) — extracted from a hand-duplicate of `admin.css`'s tokens
+ * once this file became a second real consumer (`/code-review high 207`
+ * finding).
+ *
+ * No font is bundled (`plans/phase_112.md` `112.6d`): the tab uses the media
+ * window's own font, as `brand-tokens.css`'s docblock says.
+ */
+
+/*
+ * `border-box` on every element WE render, scoped to our own subtree so no
+ * native media-modal chrome is touched. This is a real bug fix, not
+ * housekeeping (session `4.10c`): `.brawnbase-dam-picker__folder` is
+ * `width: 100%` PLUS `8px` of horizontal padding, so under `content-box` it
+ * measured 16px wider than the pane it sits in — and because the pane sets
+ * `overflow-y: auto`, CSS forces `overflow-x` to `auto` too, which is
+ * exactly the horizontal scrollbar the folder list was showing under its
+ * own list.
+ */
+.brawnbase-dam-picker,
+.brawnbase-dam-picker *,
+.brawnbase-dam-picker *::before,
+.brawnbase-dam-picker *::after {
+	box-sizing: border-box;
+}
+
+.brawnbase-dam-picker {
+	display: flex;
+	height: 100%;
+	min-height: 0;
+}
+
+.brawnbase-dam-picker__body {
+	display: flex;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+}
+
+/* ---- Folder rail ------------------------------------------------------- */
+
+.brawnbase-dam-picker__folders {
+	display: flex;
+	flex-direction: column;
+	width: 220px;
+	flex-shrink: 0;
+	/*
+	 * `hidden`, not `auto`: a long folder name truncates (see
+	 * `__folder-name` below) rather than pushing a scrollbar into a 220px
+	 * rail. Only the list itself scrolls, and only vertically.
+	 */
+	overflow-x: hidden;
+	padding: 16px 12px;
+	border-right: 1px solid var(--brawnbase-border);
+	background: var(--brawnbase-card);
+}
+
+.brawnbase-dam-picker__folders-heading {
+	padding: 0 8px 8px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-dam-picker__folder-list {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.brawnbase-dam-picker__folder {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 7px 8px;
+	margin-bottom: 2px;
+	border: none;
+	background: none;
+	border-radius: var(--brawnbase-radius-md);
+	font-size: var(--brawnbase-text-ui);
+	line-height: 1.4;
+	text-align: left;
+	cursor: pointer;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-dam-picker__folder:hover {
+	background: var(--brawnbase-accent);
+}
+
+.brawnbase-dam-picker__folder:focus-visible {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: -1px;
+}
+
+.brawnbase-dam-picker__folder.is-active {
+	background: var(--brawnbase-accent);
+	box-shadow: inset 0 0 0 1px var(--brawnbase-border);
+	font-weight: 600;
+}
+
+.brawnbase-dam-picker__folder-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.brawnbase-dam-picker__folder-count {
+	flex-shrink: 0;
+	color: var(--brawnbase-muted-foreground);
+	font-size: var(--brawnbase-text-ui-meta);
+	font-variant-numeric: tabular-nums;
+}
+
+
+/*
+ * The rail's footer carries the storage meter and the dashboard deep link.
+ * The link is a standing affordance rather than an error-state fallback:
+ * folder create/rename/delete and asset deletion deliberately live in the
+ * Brawnbase dashboard (a connected WP site is semi-trusted — `AGENTS.md`
+ * §1 — and both are workspace-wide, so one compromised site must not be
+ * able to remove assets every other site depends on). Something has to tell
+ * the user where that management actually lives; this is it.
+ */
+.brawnbase-dam-picker__rail-footer {
+	flex-shrink: 0;
+	padding-top: 12px;
+	margin-top: 12px;
+	border-top: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-dam-picker__storage {
+	padding: 0 8px 10px;
+}
+
+.brawnbase-dam-picker__storage-label {
+	display: block;
+	font-size: var(--brawnbase-text-ui-meta);
+	color: var(--brawnbase-muted-foreground);
+	margin-bottom: 6px;
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-dam-picker__storage-track {
+	height: 4px;
+	border-radius: 999px;
+	background: var(--brawnbase-muted);
+	overflow: hidden;
+}
+
+.brawnbase-dam-picker__storage-fill {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--brawnbase-primary);
+}
+
+.brawnbase-dam-picker__storage-fill.is-over {
+	background: var(--brawnbase-destructive);
+}
+
+.brawnbase-dam-picker .brawnbase-dam-picker__manage-link {
+	display: block;
+	padding: 0 8px;
+	font-size: var(--brawnbase-text-ui-meta);
+	color: var(--brawnbase-primary);
+	text-decoration: none;
+}
+
+.brawnbase-dam-picker .brawnbase-dam-picker__manage-link:hover,
+.brawnbase-dam-picker .brawnbase-dam-picker__manage-link:focus {
+	color: var(--brawnbase-primary);
+	text-decoration: underline;
+}
+
+/* ---- Center pane ------------------------------------------------------- */
+
+.brawnbase-dam-picker__main {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	padding: 16px 20px;
+}
+
+.brawnbase-dam-picker__toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 16px;
+	flex-shrink: 0;
+}
+
+/*
+ * Capped rather than `flex: 1`: an unbounded search field stretched to the
+ * full width of a maximised media modal (~1340px in the reported case),
+ * which reads as a layout defect rather than a search box and pushed the
+ * type/sort controls to the far edge, away from the grid they filter.
+ */
+.brawnbase-dam-picker__search {
+	flex: 1 1 220px;
+	max-width: 340px;
+	min-width: 160px;
+}
+
+.brawnbase-dam-picker__toolbar-spacer {
+	flex: 1 1 auto;
+}
+
+.brawnbase-dam-picker__result-count {
+	flex-basis: 100%;
+	font-size: var(--brawnbase-text-ui-meta);
+	color: var(--brawnbase-muted-foreground);
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-dam-picker__grid {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	display: grid;
+	/*
+	 * `minmax(0, 160px)` rather than `1fr`: on a maximised modal an
+	 * auto-fill/`1fr` track let a single asset's card inflate to the full
+	 * pane width. Capping the track keeps thumbnails a consistent size at
+	 * every modal width, and `justify-content: start` keeps a short row
+	 * left-aligned instead of stretched across the pane.
+	 */
+	grid-template-columns: repeat(auto-fill, minmax(140px, 160px));
+	justify-content: start;
+	gap: 16px;
+	align-content: start;
+	padding-bottom: 8px;
+}
+
+.brawnbase-dam-picker__asset {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 8px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-card);
+	cursor: pointer;
+	text-align: left;
+}
+
+.brawnbase-dam-picker__asset:hover {
+	border-color: var(--brawnbase-primary);
+}
+
+.brawnbase-dam-picker__asset:focus-visible {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 1px;
+}
+
+.brawnbase-dam-picker__asset.is-selected {
+	border-color: var(--brawnbase-primary);
+	box-shadow: 0 0 0 1px var(--brawnbase-primary);
+}
+
+.brawnbase-dam-picker__thumb {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	background: var(--brawnbase-muted);
+	border-radius: var(--brawnbase-radius-md);
+	overflow: hidden;
+}
+
+.brawnbase-dam-picker__thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.brawnbase-dam-picker__kind-label {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-dam-picker__filename {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: 1.4;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.brawnbase-dam-picker__meta-line {
+	font-size: var(--brawnbase-text-ui-meta);
+	color: var(--brawnbase-muted-foreground);
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-dam-picker__status {
+	color: var(--brawnbase-muted-foreground);
+	font-size: var(--brawnbase-text-ui);
+	padding: 24px 8px;
+	grid-column: 1 / -1;
+}
+
+.brawnbase-dam-picker__status.is-error {
+	color: var(--brawnbase-destructive-ink);
+}
+
+/*
+ * ---- Paging footer (session 12.2c) --------------------------------------
+ * The row below the loaded cards: "Load more", a loading/retry status while
+ * paging, or the end-of-results message once the list is exhausted. Spans
+ * every column so it reads as a full-width footer rather than a stray card.
+ */
+
+.brawnbase-dam-picker__load-more {
+	grid-column: 1 / -1;
+	justify-self: center;
+	margin: 4px 0 8px;
+}
+
+.brawnbase-dam-picker__load-more-status {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 12px 8px;
+	color: var(--brawnbase-muted-foreground);
+	font-size: var(--brawnbase-text-ui-meta);
+}
+
+.brawnbase-dam-picker__load-more-status.is-error {
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase-dam-picker__end-of-results {
+	grid-column: 1 / -1;
+	padding: 12px 8px;
+	font-size: var(--brawnbase-text-ui-meta);
+	text-align: center;
+}
+
+/*
+ * `grid-column`/`justify-self` only apply when this button is a direct grid
+ * child (the initial-load-error case, appended straight into `__grid`);
+ * `flex-shrink` only applies when it sits inside `__load-more-status`'s flex
+ * row instead (the load-more-error case) — each context uses only the
+ * property that means something in it, and the other is a harmless no-op.
+ */
+.brawnbase-dam-picker__retry {
+	grid-column: 1 / -1;
+	justify-self: center;
+	flex-shrink: 0;
+}
+
+/* ---- Detail sidebar ---------------------------------------------------- */
+
+/*
+ * `position: static` is deliberate and load-bearing. WP's own
+ * `.media-sidebar` — whose class we reuse for native typography — is
+ * `position: absolute; top/right/bottom: 0` in `media-views.css`, which
+ * inside our flex row would lift the panel out of flow and let the asset
+ * grid run underneath it. Pinning it back into the flex flow makes the
+ * three-pane layout hold regardless of which WP version's media CSS is
+ * loaded, instead of depending on that rule's current specificity.
+ */
+.brawnbase-dam-picker__sidebar {
+	position: static;
+	width: 300px;
+	flex-shrink: 0;
+	padding: 16px;
+	overflow-y: auto;
+	min-height: 0;
+	border-left: 1px solid var(--brawnbase-border);
+	background: var(--brawnbase-card);
+}
+
+.brawnbase-dam-picker__sidebar-preview {
+	margin-bottom: 12px;
+	border-radius: var(--brawnbase-radius-md);
+	overflow: hidden;
+	background: var(--brawnbase-muted);
+	border: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-dam-picker__sidebar-preview img {
+	width: 100%;
+	display: block;
+}
+
+.brawnbase-dam-picker__sidebar-filename {
+	font-weight: 600;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	margin: 0 0 10px;
+	word-break: break-word;
+}
+
+/*
+ * A real definition list, not a stack of `<p>`s: the sidebar now carries
+ * seven labelled facts (type, size, dimensions, folder, uploaded, alt text,
+ * description) and a `<dl>` is both the correct semantics and what gives a
+ * screen reader the label/value pairing.
+ */
+.brawnbase-dam-picker__details {
+	margin: 0 0 12px;
+	font-size: var(--brawnbase-text-ui-meta);
+}
+
+.brawnbase-dam-picker__detail-term {
+	color: var(--brawnbase-muted-foreground);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	margin-top: 10px;
+}
+
+.brawnbase-dam-picker__detail-desc {
+	margin: 2px 0 0;
+	color: var(--brawnbase-foreground);
+	word-break: break-word;
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-dam-picker__detail-desc.is-empty {
+	color: var(--brawnbase-muted-foreground);
+	font-style: italic;
+	font-variant-numeric: normal;
+}
+
+.brawnbase-dam-picker__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 4px;
+}
+
+.brawnbase-dam-picker__tag {
+	display: inline-block;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-foreground);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+}
+
+.brawnbase-dam-picker__sidebar-edit-note {
+	margin: 12px 0 0;
+	padding-top: 12px;
+	border-top: 1px solid var(--brawnbase-border);
+	font-size: var(--brawnbase-text-ui-meta);
+	color: var(--brawnbase-muted-foreground);
+	line-height: 1.5;
+}
+
+.brawnbase-dam-picker .brawnbase-dam-picker__sidebar-edit-note a {
+	color: var(--brawnbase-primary);
+}
+
+/*
+ * The controls this tab renders: WordPress's `.button`, `input[type=search]`
+ * and `select` markup, given the product UI's appearance (`docs/adr/0088` d3,
+ * d4) inside our own subtree only. The modal's own toolbar button (core's
+ * "Insert into post") is outside `.brawnbase-dam-picker` and keeps WordPress's.
+ */
+/* `.wp-core-ui` prefixes core's own media-modal `.button` rules, which load
+ * after this file; the same prefix here keeps ours from losing on order. */
+.wp-core-ui .brawnbase-dam-picker .button {
+	font-family: inherit;
+	font-size: var(--brawnbase-text-ui);
+	font-weight: 600;
+	min-height: 32px;
+	line-height: 30px;
+	padding: 0 12px;
+	border-radius: var(--brawnbase-radius-md);
+	border: 1px solid var(--brawnbase-input);
+	background: var(--brawnbase-card);
+	color: var(--brawnbase-foreground);
+	box-shadow: none;
+}
+
+.wp-core-ui .brawnbase-dam-picker .button:hover {
+	background: linear-gradient(var(--brawnbase-accent), var(--brawnbase-accent)), var(--brawnbase-card);
+	border-color: var(--brawnbase-input);
+	color: var(--brawnbase-foreground);
+}
+
+.wp-core-ui .brawnbase-dam-picker .button:focus,
+.brawnbase-dam-picker input:focus,
+.brawnbase-dam-picker select:focus {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 1px;
+	box-shadow: none;
+	border-color: var(--brawnbase-input);
+}
+
+.brawnbase-dam-picker input[type='search'],
+.brawnbase-dam-picker select {
+	font-family: inherit;
+	font-size: var(--brawnbase-text-ui);
+	min-height: 32px;
+	line-height: 30px;
+	border: 1px solid var(--brawnbase-input);
+	border-radius: var(--brawnbase-radius-md);
+	background-color: var(--brawnbase-card);
+	color: var(--brawnbase-foreground);
+	box-shadow: none;
+}
+
+.brawnbase-dam-picker input[type='search'] {
+	padding: 0 10px;
+}
+
+.brawnbase-dam-picker input[type='search']::placeholder {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-dam-picker {
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	color: var(--brawnbase-foreground);
+}
+
+/*
+ * A paused site (`12.10a`, `26.1c`'s words): the library is refused by the
+ * cloud, so the tab explains the pause instead of failing a request. Each
+ * item carries a glyph as well as the list's label, so the two lists are
+ * never told apart by colour alone.
+ */
+.brawnbase-dam-picker__paused {
+	align-self: flex-start;
+	display: grid;
+	align-content: start;
+	justify-items: start;
+	gap: 12px;
+	max-width: 640px;
+	margin: 32px auto;
+	padding: 20px;
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+.brawnbase-dam-picker__paused-title {
+	margin: 0;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	font-weight: 600;
+}
+
+.brawnbase-dam-picker__paused-body {
+	margin: 0;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-dam-picker__paused-lists {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	width: 100%;
+}
+
+.brawnbase-dam-picker__paused-list {
+	display: grid;
+	align-content: start;
+	gap: 6px;
+	padding: 12px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-md);
+}
+
+.brawnbase-dam-picker__paused-label {
+	margin: 0;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-dam-picker__paused-list ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 4px;
+}
+
+.brawnbase-dam-picker__paused-list li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.brawnbase-dam-picker__paused-list li::before {
+	flex: none;
+	font-weight: 600;
+}
+
+.brawnbase-dam-picker__paused-list.is-paused li::before {
+	content: '\2016';
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-dam-picker__paused-list.is-working li::before {
+	content: '\2713';
+	color: var(--brawnbase-primary);
+}
+
+/*
+ * Carries `.brawnbase-dam-picker` so it outranks the picker's own
+ * `.button:hover`/`:focus` rules, or the one call to action would turn
+ * secondary exactly when it is pointed at.
+ */
+.wp-core-ui .brawnbase-dam-picker .brawnbase-dam-picker__paused .button-primary,
+.wp-core-ui .brawnbase-dam-picker .brawnbase-dam-picker__paused .button-primary:hover,
+.wp-core-ui .brawnbase-dam-picker .brawnbase-dam-picker__paused .button-primary:focus {
+	background: var(--brawnbase-primary);
+	border-color: var(--brawnbase-primary);
+	color: var(--brawnbase-primary-foreground);
+}
+
+.wp-core-ui .brawnbase-dam-picker .brawnbase-dam-picker__paused .button-primary:hover {
+	background: color-mix(in oklab, var(--brawnbase-primary) 90%, var(--brawnbase-card));
+	border-color: color-mix(in oklab, var(--brawnbase-primary) 90%, var(--brawnbase-card));
+}
+
+@media (max-width: 782px) {
+	.brawnbase-dam-picker__paused-lists {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

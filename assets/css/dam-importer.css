@@ -1,0 +1,59 @@
+/**
+ * Copy-mode WP→DAM import (Phase 12 session `12.6b`) — the per-attachment
+ * button, its inline status, and the Media Library list column's badge.
+ * These sit inside WordPress's own media screens, so they keep WordPress's
+ * type and spacing; only their colours are ours, as `--brawnbase-*` tokens
+ * from `brand-tokens.css` (`docs/adr/0088` d1, `12.10a`). Every state also
+ * carries words, so none is colour-only.
+ */
+
+.brawnbase-dam-import-field {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75em;
+}
+
+/* The editor's media window gives the attachment details a narrow pane, and
+   the button ran past its edge there (`plans/phase_105.md` `105.9p`): it
+   wraps its words inside the pane instead. */
+.brawnbase-dam-import-button.button {
+	max-width: 100%;
+	height: auto;
+	white-space: normal;
+	text-align: start;
+}
+
+.brawnbase-dam-import-status {
+	color: var(--brawnbase-muted-foreground);
+	font-style: italic;
+}
+
+.brawnbase-dam-import-status.is-done {
+	color: var(--brawnbase-success-ink);
+	font-style: normal;
+	font-weight: 600;
+}
+
+.brawnbase-dam-import-status.is-error {
+	color: var(--brawnbase-destructive-ink);
+	font-style: normal;
+}
+
+.brawnbase-dam-import-badge {
+	display: inline-block;
+	font-weight: 600;
+}
+
+.brawnbase-dam-import-badge.is-done {
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase-dam-import-badge.is-muted {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.column-brawnbase_dam {
+	width: 72px;
+	text-align: center;
+}

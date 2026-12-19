@@ -1,0 +1,5021 @@
+/*
+ * The `brawnbase` settings page, on the product UI (`docs/adr/0088`, d1 as
+ * amended by `plans/phase_12.md` `12.10a`; keystone approved by the owner
+ * 2026-10-15). Replaces `12.2`'s Direction B styling.
+ *
+ * Every colour is a `--brawnbase-*` token from `brand-tokens.css`, which
+ * `scripts/generate-wp-plugin-brand-tokens.php` copies from the dashboard's
+ * `resources/css/app.css`. A colour this file needs that is not a token is
+ * added to that script's map, never typed here. Sizes and radii are the
+ * owner's canvas's, set once on `.brawnbase` below.
+ *
+ * The rules, in one place:
+ * - 14px body text and the canvas's steps above it; weights 400 and 600;
+ *   wp-admin's own font (no font is bundled, `plans/phase_112.md` `112.6d`).
+ * - 8px controls, 12px cards, round chips; 40px controls.
+ * - Teal is the one accent. Status colours carry meaning, never decoration,
+ *   and never alone: every state also has an icon or words.
+ * - What stays WordPress's (d1): the admin bar, menu, footer, page background,
+ *   every `.notice`, and the admin colour scheme, which never recolours this
+ *   page. Native markup (`.button`, `.widefat` tables, form fields) stays the
+ *   structure; only its appearance changes, and only inside `.brawnbase`.
+ */
+
+/*
+ * The canvas's scale (owner, 2026-12-08, `docs/adr/0088` d1). These screens
+ * only: the `wp.media` tab keeps the dashboard's sizes from `brand-tokens.css`.
+ */
+.brawnbase {
+	--brawnbase-text-ui: 0.875rem;
+	--brawnbase-text-small: 0.8125rem;
+	--brawnbase-text-card-title: 0.9375rem;
+	--brawnbase-text-subheading: 1.125rem;
+	--brawnbase-text-subheading-line-height: 1.5rem;
+	--brawnbase-text-figure: 1.375rem;
+	--brawnbase-text-figure-line-height: 1.75rem;
+	--brawnbase-text-heading: 1.5rem;
+	--brawnbase-text-display: 2rem;
+	--brawnbase-text-heading-line-height: 2rem;
+	--brawnbase-radius-md: 8px;
+	--brawnbase-radius-tile: 10px;
+	--brawnbase-radius-lg: 12px;
+	--brawnbase-radius-mark: 14px;
+	--brawnbase-control: 40px;
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase p {
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+}
+
+.brawnbase p.description,
+.brawnbase .description {
+	color: var(--brawnbase-muted-foreground);
+	font-size: var(--brawnbase-text-ui);
+	font-style: normal;
+}
+
+.brawnbase a {
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase a:focus,
+.brawnbase a:focus-visible {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/*
+ * Icons (d6): 16px, one stroke for the whole set, at the secondary-text tone.
+ * The sprite's symbols carry no stroke-width of their own, so this one
+ * declaration sets it for every icon.
+ */
+.brawnbase svg.brawnbase-icon {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+	stroke-width: 1.5;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-spin {
+	animation: brawnbase-spin 1s linear infinite;
+}
+
+@keyframes brawnbase-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.brawnbase-spin {
+		animation: none;
+	}
+}
+
+/* ---- controls: WordPress's markup, our appearance ---- */
+
+.brawnbase .button,
+.brawnbase .button-secondary {
+	font-family: inherit;
+	font-size: var(--brawnbase-text-ui);
+	font-weight: 600;
+	min-height: var(--brawnbase-control);
+	line-height: calc(var(--brawnbase-control) - 2px);
+	padding: 0 16px;
+	border-radius: var(--brawnbase-radius-md);
+	border: 1px solid var(--brawnbase-input);
+	background: var(--brawnbase-card);
+	color: var(--brawnbase-foreground);
+	box-shadow: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	vertical-align: middle;
+}
+
+.brawnbase .button:hover,
+.brawnbase .button-secondary:hover {
+	background: linear-gradient(var(--brawnbase-accent), var(--brawnbase-accent)), var(--brawnbase-card);
+	border-color: var(--brawnbase-input);
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .button:focus,
+.brawnbase .button:focus-visible {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 2px;
+	box-shadow: none;
+	border-color: var(--brawnbase-input);
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .button .brawnbase-icon {
+	color: currentColor;
+}
+
+.brawnbase .button-primary,
+.brawnbase .button-primary:focus {
+	background: var(--brawnbase-primary);
+	border-color: var(--brawnbase-primary);
+	color: var(--brawnbase-primary-foreground);
+}
+
+.brawnbase .button-primary:hover {
+	background: color-mix(in oklab, var(--brawnbase-primary) 90%, var(--brawnbase-card));
+	border-color: color-mix(in oklab, var(--brawnbase-primary) 90%, var(--brawnbase-card));
+	color: var(--brawnbase-primary-foreground);
+}
+
+/* `submit_button( ..., 'delete' )` renders `.button.delete`: an outline in
+ * destructive ink, so disconnecting reads as the consequential action it is
+ * without a red fill shouting from every settings screen. */
+.brawnbase .button.delete,
+.brawnbase .button.delete:hover,
+.brawnbase .button.delete:focus {
+	border-color: var(--brawnbase-destructive-ink);
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase .button:disabled,
+.brawnbase .button[disabled],
+.brawnbase .button-primary:disabled,
+.brawnbase .button-primary[disabled] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.brawnbase .button-primary:disabled,
+.brawnbase .button-primary[disabled] {
+	background: var(--brawnbase-primary) !important;
+	border-color: var(--brawnbase-primary) !important;
+	color: var(--brawnbase-primary-foreground) !important;
+}
+
+.brawnbase input[type='text'],
+.brawnbase input[type='email'],
+.brawnbase input[type='url'],
+.brawnbase select {
+	font-family: inherit;
+	font-size: var(--brawnbase-text-ui);
+	min-height: var(--brawnbase-control);
+	line-height: calc(var(--brawnbase-control) - 2px);
+	padding: 0 12px;
+	border: 1px solid var(--brawnbase-input);
+	border-radius: var(--brawnbase-radius-md);
+	background-color: var(--brawnbase-card);
+	color: var(--brawnbase-foreground);
+	box-shadow: none;
+}
+
+.brawnbase select {
+	padding-right: 28px;
+}
+
+/* Core gives every input a 1px side margin, which set fields 1px off the
+ * column edge they share with the cards' content. */
+.brawnbase input[type='text'],
+.brawnbase input[type='email'],
+.brawnbase input[type='url'],
+.brawnbase select {
+	margin: 0;
+}
+
+/* Core's `p.submit` pads 1.5em above and below, off the 4px scale; the screen's
+ * own grid gap spaces it instead. */
+.brawnbase p.submit {
+	margin: 0;
+	padding: 0;
+}
+
+.brawnbase input[type='text']::placeholder,
+.brawnbase input[type='email']::placeholder {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase input[type='text']:focus,
+.brawnbase input[type='email']:focus,
+.brawnbase input[type='url']:focus,
+.brawnbase select:focus {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 1px;
+	border-color: var(--brawnbase-input);
+	box-shadow: none;
+}
+
+.brawnbase input[type='radio'],
+.brawnbase input[type='checkbox'] {
+	border-color: var(--brawnbase-input);
+}
+
+/* WordPress 7.1 fills a checked radio with the admin scheme's colour and draws
+ * a white dot; 6.9 leaves it white and colours the dot. Recolouring only the
+ * dot gave a teal dot on blue, or on red under Midnight (`plans/phase_87.md`
+ * `87.2o`). A teal fill with a white dot reads as Brawn Teal on both. */
+.brawnbase input[type='radio']:checked {
+	background-color: var(--brawnbase-primary);
+	border-color: var(--brawnbase-primary);
+}
+
+.brawnbase input[type='radio']:checked::before {
+	background-color: var(--brawnbase-primary-foreground);
+}
+
+.brawnbase input[type='radio']:focus,
+.brawnbase input[type='checkbox']:focus {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/*
+ * ---- the frame: the header bar, and the column every screen sits in ----
+ * The owner's canvas (`plans/phase_113.md` `113.5b`): a bar across the whole
+ * page, then a column of at most 1360px with 32px sides. Core pads
+ * `#wpcontent` 20px beside its menu (10px on a phone) and gives `.wrap` its own
+ * margins; the bar needs the page's edges, so `.wrap` gives both back and the
+ * frame sets its own sides.
+ */
+
+.wrap.brawnbase {
+	--brawnbase-gutter: 32px;
+	margin: 0;
+	margin-inline-start: -20px;
+}
+
+.brawnbase-header {
+	background: var(--brawnbase-card);
+	border-bottom: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-header-inner,
+.brawnbase-frame {
+	box-sizing: border-box;
+	max-width: 1360px;
+	margin: 0 auto;
+	padding: 0 var(--brawnbase-gutter);
+}
+
+.brawnbase-header-inner {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px 20px;
+	min-height: 58px;
+	padding-block: 13px;
+}
+
+/* Core's marker, which notices are moved to: they start 16px under the bar. */
+.brawnbase-frame > .wp-header-end {
+	margin: 0;
+	padding-top: 16px;
+}
+
+.brawnbase .brawnbase-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	/* The canvas's brand size; the wordmark is drawn from it. */
+	--brawnbase-text-ui-title: 1.1875rem;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+/*
+ * The Brawnbase mark, bare, in Brawn Teal on WordPress's light admin canvas,
+ * shipped as a 2x raster.
+ * GENERATED — DO NOT EDIT THE DATA URI BY HAND. docs/brand/export-rasters.mjs
+ * renders it from docs/brand/brawnbase-mark.svg and rewrites it in place, and
+ * app-logo-icon.test.tsx fails if it drifts (docs/brand/README.md).
+ */
+.brawnbase-rail-mark {
+	width: 30px;
+	height: 30px;
+	flex-shrink: 0;
+	--brawnbase-rail-mark-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAFMAAABTAFphr05AAADm0lEQVRogd2aPWgUQRTHNyQqmph7c/kyEgRRBEFsFFERrrAJmA/Czf8Syb5ZDHKCmtpWIYWFjaUWKVJYWAh+oGgh2Ckk6RSJxEYFPwtREYyJsncJ7F0S3b2bndm7B6+44vbdf+fN7O/efx1HUwglzwiFP6aTlPzezsN7dOkIHYJxz4bgQjKmnXx+g2MqeoDNxPhhTXBR9EVjgsnN9VsVW8yFtJc7bEawktcTINhf5fm2sYGtcettIMZb62KXkxjXYlXbytmDtkWuEu3m+mMTLBQu2Ra4Rmt/7PCwLSbBcsa6wLVb+4G/3bSKbRsb2S4UlmyLWzc95LUKtkVX1ihM2KQr0xTWkwS6MkphmUwTMZ5ZF2OSwlpd7CaFbzWyyvNaKIxYnrUuJiyBARurFuw/65J8eFGxA09Wt6oK59tHh7pXPje7Q52k5PsEin0p3Nw+LXRFjIdBkiHODtoWWJKMWyKPlFa68vdvyY1gTFoXqrAgFC5ULXQtuiKWP4Mt0+W6zYIxZ7GF3wjGEUdnCIW7pYXkTPD0E272qFD4bb6F5ePOkZEurWJ71qeribKbMmFQ7BKxvOwAjY6x2RXLRWJkLFDYZ+GhV7vQkLOr1+nR0VZjFMaYTrnY6VidXTEmg18gF+eSTk3rRsrDgTA/Js0ScVGYFmoKG/5frHA/TH6Kg8K0UVPY8PdMhJa7H6SwtMIhf9wSNUnhSvF68kYH0OKYirYKZlf+/q22rv9M97ldj4qYZ1flFFZTIZS8U+Hemw3dvpztW1UYaCzweibTZExsj4nZFcsnwYPOj5ZT6CCFR/XmDC4JllfLp4qCcYxYvqsrZ5CU/Jr2ctnyeoUWZ/mr3pzB2VY1vCtYyBdDCjetOoOpkHQVMae6831bgnXSPLyXFJ6H6wwMJICuEO4xpeTp8hqk4PqWSH05g4w5Utn9JRcf793kH1j15wwybqe8QSq5kYwdpPC03pzBheVhWslKCA8nBONL8pxBVT67ipQfUl72eMkFgcbCmcByUcs2SYwzyP+hJt2pg8KoMroKS026s3oKo4h0FZma9K9yVRTWEJGuKqKmxMy4UtHoqipqSsSMS4SgK23UlBRnUPy72Cud1JQYZ1BEoSZz73rE5wyK8kLF510s1JQgZxDmqCkRziAbpiaLzuCSJWoy7wySbWoy7AzO1jQ1RaSrqZqnprCRDhjZK0EMz9TLo6TkC//mOlZivEapqZIQtUxNIeMvbhpAMhsWwTUAAAAASUVORK5CYII=');
+	background-image: var(--brawnbase-rail-mark-image);
+	background-size: 30px 30px;
+	background-repeat: no-repeat;
+	background-position: center;
+}
+
+/*
+ * The wordmark, WITH its Bronze period (the lockup's one Bronze moment,
+ * docs/brand/README.md § Lockup): docs/brand/brawnbase-wordmark-on-light.svg
+ * itself, outlined Plex Serif, so it needs no font. WordPress's admin canvas
+ * is always light. Sized by its ink: the master draws 100 units per em, so its
+ * 77.2-unit ink box is 0.772 of the title size; the aspect ratio is its viewBox.
+ * The heading's text stays for screen readers (screen-reader-text); forced
+ * colours draw both marks in the system text colour (below).
+ * GENERATED — DO NOT EDIT THE DATA URI BY HAND. docs/brand/export-rasters.mjs
+ * rewrites it from the master, and app-logo-icon.test.tsx fails if it drifts.
+ */
+.brawnbase-wordmark {
+	height: calc(var(--brawnbase-text-ui-title) * 0.772);
+	aspect-ratio: 534.1 / 77.2;
+	flex-shrink: 0;
+	--brawnbase-wordmark-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQuNSAtNzYgNTM0LjEgNzcuMiIgd2lkdGg9IjUzNC4xIiBoZWlnaHQ9Ijc3LjIiPgo8dGl0bGU+QnJhd25iYXNlPC90aXRsZT4KPGRlc2M+b3V0bGluZS13b3JkbWFyay5tanMgwrcgdHJhY2tpbmcgLTAuMDJlbSDCtyBpYm0tcGxleC1zZXJpZi02MDAud29mZjIgc2hhMjU2IDFkMzRkNDYxMmJlOGQyZjA2YTI1ODU4YThiYzNjM2MzYjVjNGVjMGVlMTI4NTUwMWMzYTRkZjJkZGFjZTdhZmEgwrcgaWJtLXBsZXgtc2VyaWYtNDAwLndvZmYyIHNoYTI1NiA2ZWJlNWI3YTJiYmU4NjQ3MTJlMGQ4N2E3ODVhNzdlYmRlOGE1OGQ5NDBkNjE2M2MxZjAzYzZmZmFiMWNkOWE5PC9kZXNjPgo8ZyBmaWxsPSIjMGEwYTBhIj4KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC4xIDAgMCAtMC4xIDAgMCkiIGQ9Ik00NSA2MEwxMTYgNjBMMTE2IDYzOEw0NSA2MzhMNDUgNjk4TDM5OCA2OThRNDUzIDY5OCA0OTQuNSA2ODUuNVE1MzYgNjczIDU2MyA2NTEuNVE1OTAgNjMwIDYwMy41IDYwMFE2MTcgNTcwIDYxNyA1MzRRNjE3IDQ5NyA2MDUgNDY5UTU5MyA0NDEgNTcyLjUgNDIxUTU1MiA0MDEgNTI2IDM4OC41UTUwMCAzNzYgNDcyIDM3MEw0NzIgMzY1UTUwMSAzNjIgNTMyIDM1MC41UTU2MyAzMzkgNTg4IDMxOFE2MTMgMjk3IDYyOSAyNjZRNjQ1IDIzNSA2NDUgMTk0UTY0NSAxMDIgNTg3LjUgNTFRNTMwIDAgNDIxIDBMNDUgMFpNMjU2IDY1TDM4NSA2NVE0NDEgNjUgNDcxIDkzLjVRNTAxIDEyMiA1MDEgMTczTDUwMSAyMThRNTAxIDI2OSA0NzEgMjk3LjVRNDQxIDMyNiAzODUgMzI2TDI1NiAzMjZaTTI1NiAzOTFMMzY4IDM5MVE0MjAgMzkxIDQ0Ni41IDQxNi41UTQ3MyA0NDIgNDczIDQ5MEw0NzMgNTM0UTQ3MyA1ODIgNDQ2LjUgNjA3LjVRNDIwIDYzMyAzNjggNjMzTDI1NiA2MzNaIi8+CjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDAuMSAwIDAgLTAuMSA2Ny40IDApIiBkPSJNNDEgNjBMMTA1IDYwTDEwNSA0MzFMNDEgNDQ0TDQxIDQ5NEwyMzQgNTM0TDIzNCA0MzdMMjM5IDQzN1EyNDYgNDU2IDI1NyA0NzMuNVEyNjggNDkxIDI4My41IDUwNC41UTI5OSA1MTggMzE5IDUyNlEzMzkgNTM0IDM2NCA1MzRRNDEyIDUzNCA0MzkuNSA1MDlRNDY3IDQ4NCA0NjcgNDQwUTQ2NyA0MDIgNDQ4IDM4MVE0MjkgMzYwIDM5NSAzNjBRMzYxIDM2MCAzNDMgMzc4UTMyNSAzOTYgMzI1IDQyMlEzMjUgNDM2IDMzMSA0NDdRMzM3IDQ1OCAzNDUgNDYxTDM0NSA0NjVRMzQxIDQ2NiAzMzEgNDY2UTMxNCA0NjYgMjk3IDQ1Ni41UTI4MCA0NDcgMjY2LjUgNDMyLjVRMjUzIDQxOCAyNDQuNSA0MDBRMjM2IDM4MiAyMzYgMzY0TDIzNiA2MEwzMjAgNjBMMzIwIDBMNDEgMFoiLz4KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC4xIDAgMCAtMC4xIDExMy4yIDApIiBkPSJNMTk1IC0xMlExMTQgLTEyIDc1IDI3UTM2IDY2IDM2IDEzNVEzNiAyMTEgOTEuNSAyNTBRMTQ3IDI4OSAyNjUgMjg5TDMzNiAyODlMMzM2IDM1MlEzMzYgNDEzIDMxMSA0NDQuNVEyODYgNDc2IDIyOSA0NzZRMTg1IDQ3NiAxNjEgNDYzTDE2MSA0NTlRMTcxIDQ1MyAxODAuNSA0NDAuNVExOTAgNDI4IDE5MCA0MDZRMTkwIDM3NyAxNzIuNSAzNTguNVExNTUgMzQwIDEyMSAzNDBROTIgMzQwIDczLjUgMzU5UTU1IDM3OCA1NSA0MDlRNTUgNDMzIDY4LjUgNDU1LjVRODIgNDc4IDEwOSA0OTUuNVExMzYgNTEzIDE3NS41IDUyMy41UTIxNSA1MzQgMjY3IDUzNFEzNjcgNTM0IDQxNyA0ODguNVE0NjcgNDQzIDQ2NyAzNjFMNDY3IDU5TDUzMSA1OUw1MzEgOVE1MTYgLTEgNDkxIC02LjVRNDY2IC0xMiA0NDAgLTEyUTM5MCAtMTIgMzY4IDEyLjVRMzQ2IDM3IDM0NiA3NUwzNDYgNzhMMzQxIDc4UTMzNCA2MSAzMjMgNDVRMzEyIDI5IDI5NSAxNi41UTI3OCA0IDI1My41IC00UTIyOSAtMTIgMTk1IC0xMlpNMjQ2IDY4UTI4NiA2OCAzMTEgODdRMzM2IDEwNiAzMzYgMTUxTDMzNiAyMzVMMjc5IDIzNVEyMTkgMjM1IDE5My41IDIxMy41UTE2OCAxOTIgMTY4IDE1MkwxNjggMTM0UTE2OCAxMDAgMTg5LjUgODRRMjExIDY4IDI0NiA2OFoiLz4KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC4xIDAgMCAtMC4xIDE2NS43IDApIiBkPSJNNjUgNDYyTDE3IDQ2MkwxNyA1MjJMMjYzIDUyMkwyNjMgNDYyTDE5OSA0NjJMMjgyIDEzMEwyODcgMTMwTDQwMCA1MjJMNTA2IDUyMkw2MTkgMTMwTDYyNCAxMzBMNzA3IDQ2Mkw2NDMgNDYyTDY0MyA1MjJMODI0IDUyMkw4MjQgNDYyTDc3NiA0NjJMNjQyIDBMNTQwIDBMNDIzIDM3N0w0MTggMzc3TDMwMSAwTDE5OSAwWiIvPgo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgwLjEgMCAwIC0wLjEgMjQ3LjggMCkiIGQ9Ik00MCA2MEwxMDQgNjBMMTA0IDQzMUw0MCA0NDRMNDAgNDk0TDIzMyA1MzRMMjMzIDQzN0wyMzggNDM3UTI0NSA0NTYgMjU3LjUgNDczLjVRMjcwIDQ5MSAyODguNSA1MDQuNVEzMDcgNTE4IDMzMSA1MjZRMzU1IDUzNCAzODYgNTM0UTQ4MSA1MzQgNTIxIDQ4NS41UTU2MSA0MzcgNTYxIDM0MEw1NjEgNjBMNjI1IDYwTDYyNSAwTDM2OSAwTDM2OSA2MEw0MzAgNjBMNDMwIDMzNFE0MzAgMzkzIDQwOCA0MTkuNVEzODYgNDQ2IDMzNyA0NDZRMzE4IDQ0NiAzMDAgNDQxUTI4MiA0MzYgMjY3LjUgNDI1LjVRMjUzIDQxNSAyNDQgMzk5UTIzNSAzODMgMjM1IDM2MUwyMzUgNjBMMjk2IDYwTDI5NiAwTDQwIDBaIi8+CjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDAuMSAwIDAgLTAuMSAzMTEuMiAwKSIgZD0iTTMzNyAtMTJRMjc1IC0xMiAyMzcgMTRRMTk5IDQwIDE4MiA3N0wxNzggNzdMMTMyIDBMOTkgMEw5OSA2ODNMMjUgNjk2TDI1IDczMUwxODEgNzYwTDE4MSA0MzhMMTg1IDQzOFEyMDIgNDc1IDIzOSA1MDEuNVEyNzYgNTI4IDMzNyA1MjhRNDMzIDUyOCA0OTAuNSA0NTguNVE1NDggMzg5IDU0OCAyNThRNTQ4IDEyNyA0OTAuNSA1Ny41UTQzMyAtMTIgMzM3IC0xMlpNMzEzIDQ1UTM4MiA0NSA0MjAuNSA5MS41UTQ1OSAxMzggNDU5IDIxNkw0NTkgMzAwUTQ1OSAzNzggNDIwLjUgNDI0LjVRMzgyIDQ3MSAzMTMgNDcxUTI4OSA0NzEgMjY1IDQ2NFEyNDEgNDU3IDIyMi41IDQ0NFEyMDQgNDMxIDE5Mi41IDQxMS41UTE4MSAzOTIgMTgxIDM2OEwxODEgMTQ4UTE4MSAxMjQgMTkyLjUgMTA0LjVRMjA0IDg1IDIyMi41IDcyUTI0MSA1OSAyNjUgNTJRMjg5IDQ1IDMxMyA0NVoiLz4KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC4xIDAgMCAtMC4xIDM3MCAwKSIgZD0iTTIwMyAtMTJRMTMxIC0xMiA5MC41IDI1LjVRNTAgNjMgNTAgMTI4UTUwIDE2NSA2MiAxOTMuNVE3NCAyMjIgMTAxLjUgMjQxUTEyOSAyNjAgMTczIDI3MFEyMTcgMjgwIDI4MCAyODBMMzU0IDI4MEwzNTQgMzU2UTM1NCA0MTcgMzI0LjUgNDQ5LjVRMjk1IDQ4MiAyMzYgNDgyUTIxMCA0ODIgMTg4IDQ3Ny41UTE2NiA0NzMgMTUyIDQ2NUwxNTIgNDYzUTE2MyA0NTcgMTczLjUgNDQ1UTE4NCA0MzMgMTg0IDQxMVExODQgMzg1IDE2OSAzNzAuNVExNTQgMzU2IDEyOSAzNTZRMTA1IDM1NiA4OS41IDM3MC41UTc0IDM4NSA3NCA0MTRRNzQgNDM2IDg3IDQ1Ni41UTEwMCA0NzcgMTI0IDQ5M1ExNDggNTA5IDE4My41IDUxOC41UTIxOSA1MjggMjY0IDUyOFEzNDUgNTI4IDM5MC41IDQ4NlE0MzYgNDQ0IDQzNiAzNjhMNDM2IDQzTDUxMSA0M0w1MTEgOFE1MDAgMCA0ODEuNSAtNlE0NjMgLTEyIDQ0MCAtMTJRNDAxIC0xMiAzODAgMTBRMzU5IDMyIDM1OSA2OUwzNTkgNzZMMzU0IDc2UTM0NyA1OSAzMzUuNSA0M1EzMjQgMjcgMzA2IDE1UTI4OCAzIDI2Mi41IC00LjVRMjM3IC0xMiAyMDMgLTEyWk0yMzggNDNRMjg2IDQzIDMyMCA2Ny41UTM1NCA5MiAzNTQgMTQzTDM1NCAyNDBMMjg5IDI0MFEyNDYgMjQwIDIxNyAyMzMuNVExODggMjI3IDE3MSAyMTQuNVExNTQgMjAyIDE0Ni41IDE4NFExMzkgMTY2IDEzOSAxNDJMMTM5IDEyMVExMzkgODMgMTY1IDYzUTE5MSA0MyAyMzggNDNaIi8+CjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDAuMSAwIDAgLTAuMSA0MjIuNiAwKSIgZD0iTTI1MiAtMTJRMjA1IC0xMiAxNzAgNy41UTEzNSAyNyAxMjQgNTFMMTIwIDUxTDEyMCAwTDYwIDBMNjAgMTU1TDEyMCAxNTVMMTIwIDEzNFExMjAgOTEgMTQ3IDY0UTE3NCAzNyAyMzYgMzdRMjkzIDM3IDMyNC41IDU3LjVRMzU2IDc4IDM1NiAxMjNRMzU2IDE5MyAyNzEgMjEyTDIxMSAyMjVRMTM3IDI0MSA5OS41IDI3OVE2MiAzMTcgNjIgMzgzUTYyIDQ1MSAxMDkgNDg5LjVRMTU2IDUyOCAyMzUgNTI4UTI4MyA1MjggMzEzLjUgNTEzUTM0NCA0OTggMzU0IDQ3NEwzNTggNDc0TDM1OCA1MTZMNDE4IDUxNkw0MTggMzYxTDM1OCAzNjFMMzU4IDM5OVEzNTggNDc5IDI0NiA0NzlRMTk1IDQ3OSAxNjYuNSA0NTkuNVExMzggNDQwIDEzOCAzOThRMTM4IDM2MyAxNjEgMzM5LjVRMTg0IDMxNiAyMjQgMzA3TDI4MCAyOTVRMzU3IDI3OSAzOTUuNSAyNDJRNDM0IDIwNSA0MzQgMTM5UTQzNCAxMDcgNDIxLjUgNzkuNVE0MDkgNTIgMzg1LjUgMzEuNVEzNjIgMTEgMzI4LjUgLTAuNVEyOTUgLTEyIDI1MiAtMTJaIi8+CjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDAuMSAwIDAgLTAuMSA0NjkuNCAwKSIgZD0iTTI3OSAtMTJRMjI0IC0xMiAxODAuNSA3LjVRMTM3IDI3IDEwNyA2MlE3NyA5NyA2MSAxNDdRNDUgMTk3IDQ1IDI1OFE0NSAzMTggNjIuNSAzNjcuNVE4MCA0MTcgMTEwLjUgNDUzUTE0MSA0ODkgMTgzIDUwOC41UTIyNSA1MjggMjc1IDUyOFEzMjYgNTI4IDM2NiA1MTBRNDA2IDQ5MiA0MzMuNSA0NTkuNVE0NjEgNDI3IDQ3NiAzODJRNDkxIDMzNyA0OTEgMjg0TDQ5MSAyNjFMMTM2IDI2MUwxMzYgMjM1UTEzNiAxNTAgMTc4LjUgMTAxUTIyMSA1MiAyOTIgNTJRMzU0IDUyIDM5MC41IDc3LjVRNDI3IDEwMyA0NDggMTQ0TDQ4MSAxMjNRNDcxIDk3IDQ1My41IDcyLjVRNDM2IDQ4IDQxMSAyOS41UTM4NiAxMSAzNTMgLTAuNVEzMjAgLTEyIDI3OSAtMTJaTTEzNiAzMDdMNDA1IDMwN0w0MDUgMzE3UTQwNSAzNTIgMzk3LjUgMzgyUTM5MCA0MTIgMzc0IDQzNFEzNTggNDU2IDMzMy41IDQ2OC41UTMwOSA0ODEgMjc1IDQ4MVEyNDEgNDgxIDIxNSA0NjlRMTg5IDQ1NyAxNzEuNSA0MzVRMTU0IDQxMyAxNDUgMzgzLjVRMTM2IDM1NCAxMzYgMzE5WiIvPgo8L2c+CjxnIGZpbGw9IiM4YTVhMTYiPgo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgwLjEgMCAwIC0wLjEgNTE5IDApIiBkPSJNMTM0IC0xMlExMDUgLTEyIDg4LjUgNS41UTcyIDIzIDcyIDQ4TDcyIDU0UTcyIDc5IDg4LjUgOTYuNVExMDUgMTE0IDEzNCAxMTRRMTYzIDExNCAxNzkuNSA5Ni41UTE5NiA3OSAxOTYgNTRMMTk2IDQ4UTE5NiAyMyAxNzkuNSA1LjVRMTYzIC0xMiAxMzQgLTEyWiIvPgo8L2c+Cjwvc3ZnPgo=');
+	background-image: var(--brawnbase-wordmark-image);
+	background-size: contain;
+	background-repeat: no-repeat;
+}
+
+/*
+ * Forced colours (Windows High Contrast) keep background images but repaint
+ * the page, so a fixed-ink mark or wordmark can vanish into it. Both become
+ * masks of their own images in the system text colour instead, as the
+ * dashboard's AppLogoIcon does (forced-colors:bg-[CanvasText]).
+ * Prefixed too: Chromium 89-119 honours forced colours but reads only
+ * `-webkit-mask-*`. Remove the prefixed lines once WordPress's browser
+ * support floor passes Chrome 120.
+ */
+@media (forced-colors: active) {
+	.brawnbase-rail-mark,
+	.brawnbase-wordmark {
+		forced-color-adjust: none;
+		background: CanvasText;
+		-webkit-mask-size: contain;
+		mask-size: contain;
+		-webkit-mask-repeat: no-repeat;
+		mask-repeat: no-repeat;
+		-webkit-mask-position: center;
+		mask-position: center;
+	}
+
+	.brawnbase-rail-mark {
+		-webkit-mask-image: var(--brawnbase-rail-mark-image);
+		mask-image: var(--brawnbase-rail-mark-image);
+	}
+
+	.brawnbase-wordmark {
+		-webkit-mask-image: var(--brawnbase-wordmark-image);
+		mask-image: var(--brawnbase-wordmark-image);
+	}
+}
+
+/* Which site this is, after a hairline: a dot for the live connection, the
+ * address, then the workspace, whose name gives way first. */
+.brawnbase .brawnbase-header-site {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0 10px;
+	/* Takes the room the bar has left, its second part wrapping under its first, before the links drop a row. */
+	flex: 1 1 18rem;
+	min-width: 0;
+	margin: 0;
+	padding-inline-start: 20px;
+	border-inline-start: 1px solid var(--brawnbase-border);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-header-site::before {
+	content: '';
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: var(--brawnbase-success-ink);
+}
+
+.brawnbase-header-site strong {
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-header-site > strong,
+.brawnbase-header-connected {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.brawnbase-header-site > strong {
+	flex-shrink: 0;
+	max-width: 100%;
+}
+
+.brawnbase-header-aside {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin-inline-start: auto;
+}
+
+/* In the bar a link is the text's own colour, and the accent on hover. */
+.brawnbase .brawnbase-header .brawnbase-link {
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .brawnbase-header .brawnbase-link:hover {
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase-chip-static {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 28px;
+	padding: 0 10px;
+	border-radius: 999px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	background: var(--brawnbase-primary-wash);
+	color: var(--brawnbase-primary);
+	white-space: nowrap;
+}
+
+.brawnbase .brawnbase-plan-chip {
+	gap: 6px;
+}
+
+.brawnbase .brawnbase-plan-chip svg.brawnbase-icon {
+	width: 14px;
+	height: 14px;
+	color: currentColor;
+}
+
+.brawnbase-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-weight: 600;
+	text-decoration: none;
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase-link:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase .brawnbase-link svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+	color: currentColor;
+}
+
+/* ---- shell: navigation rail + main pane ---- */
+
+/* The rail is the canvas's 260px on every tab: sized by its words it grew with
+ * the selected row's heavier type, so the page moved sideways between tabs. */
+.brawnbase-app {
+	display: grid;
+	grid-template-columns: 260px minmax(0, 1fr);
+	gap: 32px;
+	align-items: start;
+	margin-top: 12px;
+}
+
+/* The rail: navigation, then the storage pool under it. */
+.brawnbase-rail {
+	display: grid;
+	gap: 24px;
+	position: sticky;
+	top: 60px;
+	min-width: 220px;
+}
+
+.brawnbase-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.brawnbase .brawnbase-nav-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: var(--brawnbase-radius-md);
+	color: var(--brawnbase-foreground);
+	text-decoration: none;
+	white-space: nowrap;
+	box-shadow: none;
+}
+
+/* A long translated name wraps inside the rail; its badge never does. */
+.brawnbase .brawnbase-nav-item > span:not(.brawnbase-nav-badge) {
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase .brawnbase-nav-item svg.brawnbase-icon {
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	color: currentColor;
+}
+
+.brawnbase .brawnbase-nav-item:hover {
+	background: var(--brawnbase-accent);
+	color: var(--brawnbase-foreground);
+}
+
+/* Selected: the card lifted off the page, the weight and the accent on its
+ * icon, so it is never colour-only. */
+.brawnbase .brawnbase-nav-item[aria-current='page'] {
+	background: var(--brawnbase-card);
+	box-shadow:
+		0 0 0 1px var(--brawnbase-border),
+		0 1px 2px color-mix(in oklab, var(--brawnbase-foreground) 6%, transparent);
+	font-weight: 600;
+}
+
+.brawnbase .brawnbase-nav-item[aria-current='page'] svg.brawnbase-icon {
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase-nav-badge {
+	flex-shrink: 0;
+	margin-inline-start: auto;
+	display: inline-flex;
+	align-items: center;
+	height: 22px;
+	padding: 0 10px;
+	border-radius: 999px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	background: var(--brawnbase-accent);
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-main {
+	min-width: 0;
+}
+
+/* The page's own footer; WordPress's is below it and stays WordPress's (d1). */
+.brawnbase-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 64px;
+	padding-bottom: 32px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-footer .brawnbase-link {
+	font-weight: 400;
+	text-decoration: underline;
+}
+
+.brawnbase-screen {
+	display: none;
+}
+
+.brawnbase-screen.is-active {
+	display: grid;
+	gap: 20px;
+}
+
+/* ---- cards ---- */
+
+.brawnbase-postbox {
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+	min-width: 0;
+}
+
+.brawnbase-postbox-hndle {
+	display: flex;
+	align-items: center;
+	gap: 8px 12px;
+	flex-wrap: wrap;
+	padding: 24px 24px 0;
+}
+
+.brawnbase .brawnbase-postbox-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .brawnbase-postbox-title > svg.brawnbase-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.brawnbase-postbox-hndle > .brawnbase-owner-pill,
+.brawnbase-postbox-aside {
+	margin-left: auto;
+	color: var(--brawnbase-muted-foreground);
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-postbox-inside {
+	padding: 16px 24px 24px;
+	display: grid;
+	gap: 12px;
+}
+
+.brawnbase-postbox-inside > * {
+	margin: 0;
+}
+
+/* `position: relative` makes the scroll box the containing block of the
+ * table's visually hidden "Actions" header (core's `.screen-reader-text` is
+ * absolutely positioned); without it the header escaped the clip and widened
+ * the whole page to 423px at a 390px phone (`plans/phase_87.md` `87.2o`). */
+.brawnbase-postbox-inside-flush {
+	position: relative;
+	padding: 12px 0 4px;
+	display: block;
+	overflow-x: auto;
+	container: brawnbase-table / inline-size;
+}
+
+.brawnbase-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.brawnbase-actions form {
+	display: inline-flex;
+	margin: 0;
+}
+
+/*
+ * Core's `.regular-text` is a fixed 25em, 400px at phone width (16px type).
+ * The migration form is a grid item, whose `min-width: auto` let that input
+ * widen it past its card and scroll the whole screen sideways.
+ */
+.brawnbase-postbox-inside > .brawnbase-actions {
+	min-width: 0;
+}
+
+.brawnbase .brawnbase-actions input.regular-text {
+	max-width: 100%;
+	min-width: 0;
+}
+
+/* ---- status hero ---- */
+
+.brawnbase-hero {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 16px;
+	padding: 24px;
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+/* The canvas's status mark: a 52px square. */
+.brawnbase-hero-icon {
+	width: 52px;
+	height: 52px;
+	border-radius: var(--brawnbase-radius-mark);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.brawnbase .brawnbase-hero-icon svg.brawnbase-icon {
+	width: 26px;
+	height: 26px;
+}
+
+.brawnbase-hero-ok .brawnbase-hero-icon {
+	background: var(--brawnbase-success-wash);
+}
+
+.brawnbase .brawnbase-hero-ok .brawnbase-hero-icon svg.brawnbase-icon {
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase-hero-warn .brawnbase-hero-icon,
+.brawnbase-hero-partial .brawnbase-hero-icon {
+	background: var(--brawnbase-warning-wash);
+}
+
+.brawnbase .brawnbase-hero-warn .brawnbase-hero-icon svg.brawnbase-icon,
+.brawnbase .brawnbase-hero-partial .brawnbase-hero-icon svg.brawnbase-icon {
+	color: var(--brawnbase-warning-ink);
+}
+
+/* Its steps make the card tall, so the mark and the buttons keep to its top. */
+.brawnbase-hero-running,
+.brawnbase-hero-restoring {
+	align-items: flex-start;
+}
+
+.brawnbase-hero-running .brawnbase-hero-icon,
+.brawnbase-hero-restoring .brawnbase-hero-icon,
+.brawnbase-hero-neutral .brawnbase-hero-icon {
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase-hero-unprotected {
+	background: linear-gradient(var(--brawnbase-destructive-wash), var(--brawnbase-destructive-wash)), var(--brawnbase-card);
+}
+
+.brawnbase-hero-unprotected .brawnbase-hero-icon {
+	background: var(--brawnbase-destructive-wash);
+	box-shadow: inset 0 0 0 1px var(--brawnbase-destructive-wash);
+}
+
+.brawnbase .brawnbase-hero-unprotected .brawnbase-hero-icon svg.brawnbase-icon {
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase-hero-body {
+	flex: 1;
+	min-width: 240px;
+	display: grid;
+	gap: 2px;
+}
+
+.brawnbase .brawnbase-hero-body h2 {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-heading);
+	line-height: var(--brawnbase-text-heading-line-height);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .brawnbase-hero-body p {
+	margin: 2px 0 0;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-hero-body .brawnbase-hero-warning {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	margin-top: 4px;
+	color: var(--brawnbase-warning-ink);
+}
+
+/*
+ * ---- the steps of the work in progress (`105.9q`) ----
+ * Done steps are filled, the current one ringed, those to come hollow; the
+ * words say the same to a screen reader, so the state is never colour-only.
+ */
+.brawnbase .brawnbase-steps {
+	list-style: none;
+	margin: 8px 0 4px;
+	padding: 0;
+	display: grid;
+	gap: 6px;
+}
+
+.brawnbase .brawnbase-step {
+	display: grid;
+	grid-template-columns: 12px minmax(0, 1fr);
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-step.is-now {
+	color: var(--brawnbase-foreground);
+	font-weight: 600;
+}
+
+.brawnbase-step-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 999px;
+	border: 2px solid var(--brawnbase-border);
+	box-sizing: border-box;
+}
+
+.brawnbase-step.is-done .brawnbase-step-dot {
+	background: var(--brawnbase-primary);
+	border-color: var(--brawnbase-primary);
+}
+
+.brawnbase-step.is-now .brawnbase-step-dot {
+	border-color: var(--brawnbase-primary);
+	box-shadow: 0 0 0 3px var(--brawnbase-primary-wash);
+}
+
+.brawnbase .brawnbase-step-detail {
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+	color: var(--brawnbase-muted-foreground);
+	white-space: nowrap;
+}
+
+/* The current step's bar, where it has a total: parts, tables, archives. */
+.brawnbase .brawnbase-progress {
+	display: block;
+	width: 100%;
+	height: 6px;
+	margin: 4px 0 8px;
+	border: 0;
+	border-radius: var(--brawnbase-radius-sm);
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-primary);
+	overflow: hidden;
+	appearance: none;
+}
+
+.brawnbase .brawnbase-progress::-webkit-progress-bar {
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase .brawnbase-progress::-webkit-progress-value {
+	background: var(--brawnbase-primary);
+}
+
+.brawnbase .brawnbase-progress::-moz-progress-bar {
+	background: var(--brawnbase-primary);
+}
+
+.brawnbase .brawnbase-steps-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+}
+
+.brawnbase .brawnbase-steps-elapsed {
+	font-variant-numeric: tabular-nums;
+	color: var(--brawnbase-foreground);
+}
+
+/* The line's own glyph only, never the icon inside its "Get help" link (`21.5a`). */
+.brawnbase .brawnbase-hero-warning > svg.brawnbase-icon {
+	color: currentColor;
+	margin-top: 2px;
+}
+
+/*
+ * ---- a paused site (`12.10a`, `26.1c`'s words) ----
+ * Warning, never destructive red: a pause stops spending and never deletes
+ * anything. The tile, the pause glyph on each paused item and the words carry
+ * the state, so it is never colour-only.
+ */
+
+.brawnbase-paused-card {
+	display: grid;
+	gap: 16px;
+	padding: 24px;
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+.brawnbase-paused-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+}
+
+.brawnbase-paused-card .brawnbase-hero-icon {
+	background: var(--brawnbase-warning-wash);
+}
+
+.brawnbase .brawnbase-paused-card .brawnbase-hero-icon svg.brawnbase-icon,
+.brawnbase svg.brawnbase-icon.brawnbase-icon-warning {
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase svg.brawnbase-icon.brawnbase-icon-primary {
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase-paused-lists {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.brawnbase-paused-list {
+	display: grid;
+	align-content: start;
+	gap: 6px;
+	padding: 12px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-md);
+}
+
+.brawnbase .brawnbase-paused-list p {
+	margin: 0;
+	font-weight: 600;
+}
+
+.brawnbase-paused-list ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 4px;
+}
+
+.brawnbase-paused-list li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.brawnbase-status-paused {
+	background: var(--brawnbase-warning-wash);
+	color: var(--brawnbase-warning-ink);
+}
+
+/* ---- two-column ---- */
+
+.brawnbase-two-col {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+/* ---- storage, plan ---- */
+
+.brawnbase-figure {
+	font-size: var(--brawnbase-text-subheading);
+	line-height: var(--brawnbase-text-subheading-line-height);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-figure-of {
+	font-size: var(--brawnbase-text-ui);
+	font-weight: 400;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-progress {
+	background: var(--brawnbase-muted);
+	border-radius: 999px;
+	height: 6px;
+	overflow: hidden;
+}
+
+.brawnbase-progress-bar {
+	background: var(--brawnbase-primary);
+	height: 100%;
+	border-radius: inherit;
+	min-width: 6px;
+}
+
+.brawnbase-meta {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-gate-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 8px;
+}
+
+.brawnbase-gate-row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 0;
+}
+
+.brawnbase-gate-row.brawnbase-gate-locked {
+	color: var(--brawnbase-muted-foreground);
+}
+
+/* An upgrade's tier name beside a locked capability: a neutral chip, since the
+ * lock icon already says "not on your plan" and Bronze is Brawnbrain's alone. */
+.brawnbase-tier-badge-inline {
+	display: inline-flex;
+	align-items: center;
+	height: 20px;
+	padding: 0 8px;
+	margin-left: 6px;
+	border-radius: 999px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-foreground);
+	vertical-align: 1px;
+}
+
+/*
+ * A grid of equal cells, as the dashboard's "What's protected" draws them, so
+ * counts line up in columns whatever their labels' lengths. Sized by the
+ * card's own width (WordPress's sidebar changes it), never the viewport.
+ */
+.brawnbase-portability-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase-portability-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-tile);
+	min-width: 0;
+}
+
+.brawnbase-portability-stat .brawnbase-stat-label {
+	overflow-wrap: anywhere;
+}
+
+.brawnbase-portability-gaps {
+	display: grid;
+	gap: 8px;
+	margin: 16px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase-portability-gaps:first-child {
+	margin-top: 0;
+}
+
+.brawnbase .brawnbase-portability-gap {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0;
+	padding: 12px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase-portability-gap svg.brawnbase-icon {
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+.brawnbase-portability-gap strong {
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-stat-count {
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-stat-label,
+.brawnbase-portability-gap {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-result-line {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* ---- status and severity pills (the dashboard's `TonePill`) ---- */
+
+.brawnbase-status-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	letter-spacing: normal;
+	white-space: nowrap;
+}
+
+.brawnbase .brawnbase-status-chip svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+	stroke-width: 2;
+	color: currentColor;
+}
+
+.brawnbase-status-completed,
+.brawnbase-status-success {
+	background: var(--brawnbase-success-wash);
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase-status-completed_over_cap,
+.brawnbase-status-incomplete {
+	background: var(--brawnbase-warning-wash);
+	color: var(--brawnbase-warning-ink);
+}
+
+/* A locked backup, under its chip (`113.1`), as the dashboard's history says it. */
+.brawnbase .brawnbase-row-locked svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+	margin-right: 4px;
+	vertical-align: -1px;
+}
+
+/* A failed or incomplete backup's reason, under its chip (`87.2g`). */
+.brawnbase .brawnbase-row-reason {
+	display: block;
+	max-width: 60ch;
+	margin-top: 4px;
+	white-space: normal;
+}
+
+/* One short line and a "Why?" that opens the cloud's sentences (`112.8`). */
+.brawnbase .brawnbase-row-why {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 6px;
+}
+
+/* With no short line, beside the chip, as the owner asked (2026-12-13). */
+.brawnbase .brawnbase-row-why.brawnbase-row-why-beside {
+	display: inline-flex;
+	margin-top: 0;
+	margin-inline-start: 8px;
+	vertical-align: top;
+}
+
+.brawnbase .button-link.brawnbase-why-button {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+	font-size: inherit;
+	line-height: inherit;
+	color: var(--brawnbase-foreground);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/* A description opened by its button (`@wordpress/ui`'s Popover, natively):
+ * in the top layer, so the table's scroll box never clips it; admin.js puts
+ * it beside its button, and without script it opens centred. */
+.brawnbase .brawnbase-popover {
+	width: max-content;
+	max-width: min(320px, calc(100vw - 32px));
+	padding: 12px;
+	padding-inline-end: 36px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-md);
+	background: var(--brawnbase-card);
+	color: var(--brawnbase-foreground);
+	box-shadow: 0 8px 24px color-mix(in oklab, var(--brawnbase-foreground) 16%, transparent);
+	font-size: var(--brawnbase-text-ui-meta);
+	font-weight: 400;
+	font-variant-numeric: normal;
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	text-align: start;
+	text-transform: none;
+	letter-spacing: normal;
+	white-space: normal;
+}
+
+.brawnbase .brawnbase-popover:not(:popover-open) {
+	display: none;
+}
+
+.brawnbase .brawnbase-popover.is-placing {
+	visibility: hidden;
+}
+
+.brawnbase .brawnbase-popover p {
+	margin: 0;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.brawnbase .brawnbase-popover p + p {
+	margin-top: 6px;
+}
+
+.brawnbase .brawnbase-popover-title {
+	font-weight: 600;
+}
+
+.brawnbase .button-link.brawnbase-popover-close {
+	position: absolute;
+	top: 8px;
+	inset-inline-end: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-popover-close svg.brawnbase-icon {
+	width: 14px;
+	height: 14px;
+}
+
+/* Files the cloud's chain check could not confirm (`105.9az`), in the warning tone. */
+.brawnbase .brawnbase-row-files-unconfirmed {
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase .brawnbase-row-files-unconfirmed svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+	margin-right: 4px;
+	vertical-align: -1px;
+}
+
+.brawnbase-status-failed {
+	background: var(--brawnbase-destructive-wash);
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase-status-running {
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-muted-foreground);
+}
+
+/*
+ * Severity, the `--severity-*` steps reserved for the security listing.
+ * `critical` is the one solid chip, so the most urgent finding is seen first;
+ * the rest are tinted. Every chip also carries its label, which is the
+ * non-colour cue (light `medium` is 2.90:1 by design).
+ */
+.brawnbase-severity-critical {
+	background: var(--brawnbase-severity-critical);
+	color: var(--brawnbase-primary-foreground);
+}
+
+.brawnbase-severity-high {
+	background: color-mix(in oklab, var(--brawnbase-severity-high) 15%, var(--brawnbase-card));
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase-severity-medium {
+	background: var(--brawnbase-warning-wash);
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-severity-low {
+	background: var(--brawnbase-info-wash);
+	color: var(--brawnbase-info-ink);
+}
+
+.brawnbase-severity-none {
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-muted-foreground);
+}
+
+/* ---- tables (WordPress's `.widefat` table inside a card) ---- */
+
+.brawnbase-postbox .brawnbase-table {
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-postbox .brawnbase-table th,
+.brawnbase-postbox .brawnbase-table thead td {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-muted-foreground);
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--brawnbase-border);
+}
+
+/* The canvas's header band, in the eyebrow style, on every tab's table. */
+.brawnbase-postbox .brawnbase-table thead th {
+	background: var(--brawnbase-muted);
+	border-top: 1px solid var(--brawnbase-border);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	vertical-align: middle;
+}
+
+.brawnbase-postbox .brawnbase-table td {
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	color: var(--brawnbase-foreground);
+	padding: 10px 12px;
+	vertical-align: middle;
+	border-bottom: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-postbox .brawnbase-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.brawnbase-postbox .brawnbase-table th:first-child,
+.brawnbase-postbox .brawnbase-table td:first-child {
+	padding-left: 24px;
+}
+
+.brawnbase-postbox .brawnbase-table th:last-child,
+.brawnbase-postbox .brawnbase-table td:last-child {
+	padding-right: 24px;
+}
+
+.brawnbase-postbox .brawnbase-table tbody tr:hover td {
+	background: var(--brawnbase-accent);
+}
+
+.brawnbase-postbox .brawnbase-table .brawnbase-actions {
+	justify-content: flex-end;
+	flex-wrap: nowrap;
+}
+
+.brawnbase-chain-badge {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-th-hint {
+	display: inline-flex;
+	vertical-align: -3px;
+}
+
+.brawnbase .brawnbase-th-hint svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+}
+
+/* ---- empty states ---- */
+
+.brawnbase-empty-panel {
+	display: grid;
+	justify-items: center;
+	gap: 8px;
+	padding: 40px 24px;
+	text-align: center;
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+.brawnbase-postbox .brawnbase-empty-panel {
+	border: 0;
+	padding: 24px 20px 28px;
+}
+
+.brawnbase-empty-icon {
+	width: 52px;
+	height: 52px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-muted);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.brawnbase .brawnbase-empty-icon svg.brawnbase-icon {
+	width: 26px;
+	height: 26px;
+}
+
+.brawnbase .brawnbase-empty-panel h2 {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	font-weight: 600;
+}
+
+.brawnbase .brawnbase-empty-panel p {
+	max-width: 56ch;
+	margin: 0;
+	color: var(--brawnbase-muted-foreground);
+}
+
+/* ---- roadmap (`plans/phase_113.md` `113.4`) ---- */
+
+.brawnbase .brawnbase-roadmap-filter {
+	justify-self: start;
+	flex-wrap: wrap;
+}
+
+/* The count sits beside its label, in the label's own colour and weight, as the canvas sets it: not a second segment with the control's own padding. */
+.brawnbase .brawnbase-roadmap-filter .brawnbase-roadmap-count {
+	height: auto;
+	margin-left: 4px;
+	padding: 0;
+	color: inherit;
+	font-variant-numeric: tabular-nums;
+	font-weight: inherit;
+}
+
+/* The canvas's three columns, side by side until each would be narrower than a card reads. */
+.brawnbase-roadmap-board {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: 20px;
+	align-items: start;
+}
+
+.brawnbase-roadmap-column {
+	display: grid;
+	gap: 10px;
+	padding: 14px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-accent);
+}
+
+/*
+ * The filter shows one column, or all three, from whichever radio is checked,
+ * so a choice the browser restores on going back (after the page's script has
+ * run, and with no change event) still shows its column. A browser without
+ * `:has()` shows all three.
+ */
+.brawnbase-roadmap:has(input[name="brawnbase-roadmap-filter"][value="shipped"]:checked) [data-brawnbase-roadmap-column]:not([data-brawnbase-roadmap-column="shipped"]),
+.brawnbase-roadmap:has(input[name="brawnbase-roadmap-filter"][value="in_progress"]:checked) [data-brawnbase-roadmap-column]:not([data-brawnbase-roadmap-column="in_progress"]),
+.brawnbase-roadmap:has(input[name="brawnbase-roadmap-filter"][value="coming"]:checked) [data-brawnbase-roadmap-column]:not([data-brawnbase-roadmap-column="coming"]) {
+	display: none;
+}
+
+.brawnbase-roadmap-column-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 4px 6px;
+}
+
+.brawnbase .brawnbase-roadmap-column-head h3 {
+	margin: 0;
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-roadmap-column-head .brawnbase-roadmap-count {
+	margin-left: auto;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Each column's dot, in the tone its state carries everywhere else on the page. */
+.brawnbase-roadmap-dot {
+	flex: none;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+}
+
+.brawnbase-roadmap-column-shipped .brawnbase-roadmap-dot {
+	background: var(--brawnbase-success-ink);
+}
+
+.brawnbase-roadmap-column-in_progress .brawnbase-roadmap-dot {
+	background: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-roadmap-column-coming .brawnbase-roadmap-dot {
+	background: var(--brawnbase-info-ink);
+}
+
+.brawnbase .brawnbase-roadmap-column-empty {
+	margin: 0;
+	padding: 0 4px 4px;
+}
+
+.brawnbase-roadmap-card {
+	display: grid;
+	align-content: start;
+	gap: 8px;
+	padding: 16px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-card);
+}
+
+.brawnbase-roadmap-card-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.brawnbase-roadmap-date {
+	margin-left: auto;
+}
+
+.brawnbase .brawnbase-roadmap-title {
+	margin: 0;
+	font-size: var(--brawnbase-text-card-title);
+	line-height: var(--brawnbase-text-ui-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .brawnbase-roadmap-card p {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-roadmap-card .brawnbase-link {
+	justify-self: start;
+}
+
+.brawnbase .brawnbase-roadmap-empty-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+/* What's new in this plugin: one row per version, its lines beside it. */
+.brawnbase-whats-new-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding: 20px 24px;
+	border-bottom: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase .brawnbase-whats-new-head svg.brawnbase-icon {
+	width: 18px;
+	height: 18px;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-whats-new-head .brawnbase-postbox-title {
+	margin: 0;
+}
+
+.brawnbase-whats-new-head .brawnbase-status-chip {
+	margin-left: auto;
+}
+
+.brawnbase a.brawnbase-whats-new-update {
+	text-decoration: none;
+}
+
+.brawnbase a.brawnbase-whats-new-update:hover {
+	text-decoration: underline;
+}
+
+.brawnbase .brawnbase-whats-new .brawnbase-postbox-inside-flush {
+	padding: 8px 24px 16px;
+}
+
+.brawnbase-whats-new-row {
+	display: grid;
+	grid-template-columns: 8.75rem minmax(0, 1fr);
+	gap: 16px;
+	padding: 14px 0;
+	border-top: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-whats-new-row:first-child {
+	border-top: 0;
+}
+
+.brawnbase .brawnbase-whats-new-version {
+	display: grid;
+	align-content: start;
+	gap: 2px;
+	margin: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-weight: 400;
+}
+
+.brawnbase .brawnbase-whats-new-version .brawnbase-meta {
+	font-family: inherit;
+}
+
+.brawnbase .brawnbase-whats-new-entries {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase .brawnbase-whats-new-entries li {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-whats-new-entries .brawnbase-status-chip {
+	margin-right: 8px;
+	vertical-align: 1px;
+}
+
+.brawnbase .brawnbase-whats-new-unread {
+	margin: 0;
+	padding: 14px 0;
+}
+
+/* ---- security findings ---- */
+
+.brawnbase-finding-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 24px;
+	border-top: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-history-head + .brawnbase-postbox-inside-flush {
+	padding: 0;
+}
+
+/*
+ * A flex child stretches to the row's height by default, which turns a pill
+ * into a tall ellipse; `nowrap` keeps "Unscored" on one line.
+ */
+.brawnbase-finding-row > .brawnbase-status-chip {
+	align-self: flex-start;
+	flex-shrink: 0;
+}
+
+.brawnbase-finding-body {
+	min-width: 0;
+	flex: 1;
+	display: grid;
+	gap: 2px;
+}
+
+.brawnbase .brawnbase-finding-body p {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-finding-title {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase .brawnbase-finding-meta {
+	color: var(--brawnbase-muted-foreground);
+	font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	overflow-wrap: anywhere;
+}
+
+.brawnbase .brawnbase-finding-fix {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-finding-refs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	margin-top: 4px;
+}
+
+.brawnbase-finding-refs a {
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.brawnbase-finding-refs a:hover {
+	text-decoration: underline;
+}
+
+/* A CVE number is something to look up, not a link. */
+.brawnbase .brawnbase-finding-cve {
+	color: var(--brawnbase-muted-foreground);
+	font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.brawnbase-uncovered-row {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	padding: 10px 20px;
+	border-top: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-uncovered-row:first-child {
+	border-top: 0;
+}
+
+.brawnbase-uncovered-slug {
+	font-weight: 600;
+}
+
+.brawnbase-uncovered-reason {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-flush-note {
+	margin: 0;
+	padding: 0 20px 12px;
+	color: var(--brawnbase-muted-foreground);
+}
+
+/*
+ * Staleness disclosure under the findings list, the WordPress twin of the
+ * dashboard's note: `docs/adr/0025` decision 5 requires staleness to be stated,
+ * and a disclosure on only one of two mirrored surfaces may never be seen.
+ */
+.brawnbase .brawnbase-corpus-stale-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 0;
+}
+
+.brawnbase .brawnbase-corpus-stale-note svg.brawnbase-icon {
+	margin-top: 2px;
+}
+
+/* ---- settings: value states, chip fields, toggles ---- */
+
+/*
+ * Who owns a value, drawn as `docs/adr/0088` d5's value states, the way
+ * Studio's `StateLabel` draws them: "Editable here" is SET HERE (a teal chip
+ * with a solid dot); "Set by your plan" and "Edit in Brawnbase" come from
+ * elsewhere (a violet chip with a ring, its label naming the source). The dot
+ * and ring keep the state from being colour-only.
+ */
+.brawnbase-owner-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 20px;
+	padding: 0 8px;
+	border-radius: 999px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+.brawnbase-owner-pill::before {
+	content: '';
+	flex: none;
+	border-radius: 999px;
+}
+
+.brawnbase-owner-site {
+	background: var(--brawnbase-primary-wash);
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase-owner-site::before {
+	width: 6px;
+	height: 6px;
+	background: var(--brawnbase-primary);
+}
+
+.brawnbase-owner-cloud,
+.brawnbase-owner-brawnbase {
+	background: var(--brawnbase-value-inherited-wash);
+	color: var(--brawnbase-value-inherited);
+}
+
+.brawnbase-owner-cloud::before,
+.brawnbase-owner-brawnbase::before {
+	width: 7px;
+	height: 7px;
+	box-sizing: border-box;
+	border: 1.5px solid var(--brawnbase-value-inherited);
+}
+
+.brawnbase-chip-field {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	width: 100%;
+}
+
+.brawnbase-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 28px;
+	padding: 0 4px 0 10px;
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-input);
+	border-radius: 999px;
+}
+
+/* Three classes deep so it outranks the generic `input[type='email']` rule:
+ * the chip, not the input, draws the edge. */
+.brawnbase .brawnbase-chip .brawnbase-chip-input {
+	border: none;
+	background: none;
+	min-height: 24px;
+	line-height: 24px;
+	font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+	font-size: var(--brawnbase-text-ui-meta);
+	color: var(--brawnbase-foreground);
+	padding: 0;
+	width: auto;
+	min-width: 6ch;
+}
+
+.brawnbase .brawnbase-chip .brawnbase-chip-input:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.brawnbase-chip:focus-within {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 1px;
+}
+
+/* `admin.js`'s validateEmailChip() toggles this on blur for a malformed
+ * recipient: inline feedback only, the server's sanitizer is the authority. */
+.brawnbase .brawnbase-chip .brawnbase-chip-input.is-invalid {
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase-chip.has-invalid-input {
+	border-color: var(--brawnbase-destructive-ink);
+	background: var(--brawnbase-destructive-wash);
+}
+
+.brawnbase-chip-remove {
+	background: none;
+	border: none;
+	color: var(--brawnbase-muted-foreground);
+	width: 24px;
+	height: 24px;
+	border-radius: 999px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: 1;
+	cursor: pointer;
+	padding: 0;
+}
+
+.brawnbase-chip-remove:hover {
+	background: var(--brawnbase-destructive-wash);
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase-chip-remove:focus-visible {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 1px;
+}
+
+.brawnbase-chip-add {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 28px;
+	padding: 0 10px;
+	border: 1px dashed var(--brawnbase-input);
+	border-radius: 999px;
+	font: inherit;
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+	background: transparent;
+	cursor: pointer;
+}
+
+.brawnbase-chip-add:hover {
+	background: var(--brawnbase-accent);
+}
+
+.brawnbase-chip-add:focus-visible {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 2px;
+}
+
+.brawnbase .brawnbase-chip-add svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+	color: currentColor;
+}
+
+.brawnbase-toggle-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: var(--brawnbase-control);
+	padding: 0 10px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-md);
+	background: var(--brawnbase-card);
+	cursor: pointer;
+}
+
+.brawnbase-switch {
+	position: relative;
+	width: 44px;
+	height: 26px;
+	flex-shrink: 0;
+	display: inline-block;
+}
+
+.brawnbase-switch input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+/* Off is a 3:1 edge with a hollow thumb; on is a teal fill with the thumb
+ * moved, so the state reads from position as well as colour. */
+.brawnbase-switch-track {
+	position: absolute;
+	inset: 0;
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-input);
+	border-radius: 999px;
+	pointer-events: none;
+}
+
+.brawnbase-switch-thumb {
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--brawnbase-muted-foreground);
+	pointer-events: none;
+}
+
+.brawnbase-switch input:checked + .brawnbase-switch-track {
+	background: var(--brawnbase-primary);
+	border-color: var(--brawnbase-primary);
+}
+
+.brawnbase-switch input:checked + .brawnbase-switch-track + .brawnbase-switch-thumb {
+	transform: translateX(18px);
+	background: var(--brawnbase-primary-foreground);
+}
+
+.brawnbase-switch input:focus-visible + .brawnbase-switch-track {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.brawnbase-switch-thumb {
+		transition: transform 0.15s ease;
+	}
+}
+
+/* ---- not connected: connect, unreachable, error ---- */
+
+.brawnbase-connect-wrap .brawnbase-postbox,
+.brawnbase-connect-wrap .brawnbase-state-card {
+	max-width: 720px;
+	margin: 12px 0 16px;
+}
+
+.brawnbase-state-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 24px;
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+.brawnbase-state-icon {
+	width: 52px;
+	height: 52px;
+	border-radius: var(--brawnbase-radius-mark);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase .brawnbase-state-icon svg.brawnbase-icon {
+	width: 26px;
+	height: 26px;
+}
+
+.brawnbase-state-connected .brawnbase-state-icon {
+	background: var(--brawnbase-success-wash);
+}
+
+.brawnbase .brawnbase-state-connected .brawnbase-state-icon svg.brawnbase-icon {
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase-state-unreachable .brawnbase-state-icon,
+.brawnbase-state-expired .brawnbase-state-icon,
+.brawnbase-state-reconnect .brawnbase-state-icon {
+	background: var(--brawnbase-warning-wash);
+}
+
+.brawnbase .brawnbase-state-unreachable .brawnbase-state-icon svg.brawnbase-icon,
+.brawnbase .brawnbase-state-expired .brawnbase-state-icon svg.brawnbase-icon,
+.brawnbase .brawnbase-state-reconnect .brawnbase-state-icon svg.brawnbase-icon {
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-state-undecryptable .brawnbase-state-icon {
+	background: var(--brawnbase-destructive-wash);
+}
+
+.brawnbase .brawnbase-state-undecryptable .brawnbase-state-icon svg.brawnbase-icon {
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase-state-body {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+}
+
+.brawnbase-state-tag {
+	justify-self: start;
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-muted-foreground);
+}
+
+/* The tag takes its card's tone, the same one the icon wears above. */
+.brawnbase-state-connected .brawnbase-state-tag {
+	background: var(--brawnbase-success-wash);
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase-state-unreachable .brawnbase-state-tag,
+.brawnbase-state-expired .brawnbase-state-tag,
+.brawnbase-state-reconnect .brawnbase-state-tag {
+	background: var(--brawnbase-warning-wash);
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-state-undecryptable .brawnbase-state-tag {
+	background: var(--brawnbase-destructive-wash);
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase .brawnbase-state-card h2 {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	font-weight: 600;
+}
+
+.brawnbase .brawnbase-state-card p {
+	margin: 0;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-state-card .brawnbase-actions {
+	margin-top: 8px;
+}
+
+/*
+ * "Trouble connecting automatically?" A heading inside <summary> is block
+ * level, which pushed it under the disclosure arrow. The summary is the flex
+ * row, so the arrow and its label share one line.
+ */
+.brawnbase-manual-connect summary {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+	list-style: none;
+	font-weight: 600;
+	width: max-content;
+	max-width: 100%;
+	border-radius: var(--brawnbase-radius-md);
+}
+
+.brawnbase-manual-connect summary::-webkit-details-marker {
+	display: none;
+}
+
+.brawnbase-manual-connect summary::before {
+	content: '';
+	width: 0;
+	height: 0;
+	border-left: 5px solid var(--brawnbase-muted-foreground);
+	border-top: 4px solid transparent;
+	border-bottom: 4px solid transparent;
+}
+
+.brawnbase-manual-connect[open] summary::before {
+	transform: rotate(90deg);
+}
+
+.brawnbase-manual-connect summary:focus-visible {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 2px;
+}
+
+.brawnbase .brawnbase-manual-connect summary h2 {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	font-weight: 600;
+}
+
+.brawnbase-manual-connect[open] > :not(summary) {
+	margin-top: 12px;
+}
+
+.brawnbase-manual-connect .form-table th {
+	padding-left: 0;
+	font-weight: 600;
+	width: 160px;
+}
+
+/*
+ * The rail goes above the screen while there is no room beside it for the
+ * widest table: WordPress's menu, the gutters and the rail take 516px.
+ */
+@media (max-width: 1220px) {
+	.brawnbase-app {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+
+	.brawnbase-rail {
+		position: static;
+		gap: 16px;
+	}
+
+	.brawnbase-nav {
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+}
+
+/* Above a wide screen the pool is one line. */
+@media (min-width: 783px) and (max-width: 1220px) {
+	.brawnbase .brawnbase-pool {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 16px;
+	}
+
+	.brawnbase .brawnbase-pool .brawnbase-progress {
+		flex: 1 1 120px;
+		width: auto;
+		margin: 0;
+	}
+}
+
+/* ---- WordPress's own 782px admin collapse point ---- */
+
+@media (max-width: 782px) {
+	.wrap.brawnbase {
+		--brawnbase-gutter: 12px;
+		margin-inline-start: -10px;
+	}
+
+	.brawnbase-header-inner {
+		gap: 8px 16px;
+	}
+
+	.brawnbase .brawnbase-header-site {
+		gap: 2px 8px;
+		padding-inline-start: 0;
+		border-inline-start: 0;
+	}
+
+	.brawnbase-header-aside {
+		margin-inline-start: 0;
+	}
+
+	.brawnbase-two-col,
+	.brawnbase-paused-lists {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.brawnbase-whats-new-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+	}
+
+	/* WordPress's mobile admin gives fields and buttons different heights and
+	 * buttons a bottom margin; one height keeps a field and its button level. */
+	.brawnbase .button,
+	.brawnbase input[type='text'],
+	.brawnbase input[type='email'],
+	.brawnbase input[type='url'],
+	.brawnbase select {
+		min-height: var(--brawnbase-control);
+		height: var(--brawnbase-control);
+		line-height: calc(var(--brawnbase-control) - 2px);
+		margin: 0;
+	}
+
+	/* Fields keep core's 16px here, the size below which iOS zooms in on
+	 * focus; it is the title token. */
+	.brawnbase input[type='text'],
+	.brawnbase input[type='email'],
+	.brawnbase input[type='url'],
+	.brawnbase select {
+		font-size: var(--brawnbase-text-ui-title);
+	}
+}
+
+@container brawnbase-table (max-width: 699px) {
+	/*
+	 * Each backup stacks into its own block: the date and size, its type, its
+	 * status with every reason, then its actions, wrapping. The table used to
+	 * keep its columns at 640px and scroll inside the card, which at a 390px
+	 * phone clipped each reason mid-word and left Restore, Report and Restore
+	 * full site off-screen behind a sideways scroll (`plans/phase_87.md`
+	 * `87.2o`, reported by the owner). The header row is hidden, not removed:
+	 * the cells are still a table's to a screen reader. Measured by the
+	 * table's own box (`113.5b`), since the rail and the open details panel
+	 * leave it as little on a wide window.
+	 */
+	.brawnbase-postbox .brawnbase-table,
+	.brawnbase-postbox .brawnbase-table tbody {
+		display: block;
+		width: 100%;
+	}
+
+	.brawnbase-postbox .brawnbase-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.brawnbase-postbox .brawnbase-table tbody tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"date size"
+			"type type"
+			"status status"
+			"actions actions";
+		gap: 4px 12px;
+		padding: 12px 24px;
+		border-bottom: 1px solid var(--brawnbase-border);
+	}
+
+	.brawnbase-postbox .brawnbase-table tbody tr:last-child {
+		border-bottom: 0;
+	}
+
+	.brawnbase-postbox .brawnbase-table tbody td,
+	.brawnbase-postbox .brawnbase-table tbody td:first-child,
+	.brawnbase-postbox .brawnbase-table tbody td:last-child {
+		display: block;
+		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+
+	.brawnbase-postbox .brawnbase-table tbody tr:hover td {
+		background: transparent;
+	}
+
+	.brawnbase-postbox .brawnbase-table tbody td:nth-child(1) {
+		grid-area: date;
+	}
+
+	/* `113.1`: the Full or Incremental badge. */
+	.brawnbase-postbox .brawnbase-table tbody td:nth-child(2) {
+		grid-area: type;
+	}
+
+	.brawnbase-postbox .brawnbase-table tbody td:nth-child(3) {
+		grid-area: size;
+		text-align: right;
+	}
+
+	.brawnbase-postbox .brawnbase-table tbody td:nth-child(4) {
+		grid-area: status;
+		margin-top: 4px;
+	}
+
+	.brawnbase-postbox .brawnbase-table tbody td:nth-child(5) {
+		grid-area: actions;
+		margin-top: 8px;
+	}
+
+	.brawnbase-postbox .brawnbase-table .brawnbase-actions {
+		justify-content: flex-start;
+		flex-wrap: wrap;
+	}
+
+	.brawnbase-postbox .brawnbase-table td:empty {
+		display: none;
+	}
+
+	/* Only its column heading explains it, and that is out of sight here. */
+	.brawnbase .brawnbase-th-hint {
+		display: none;
+	}
+}
+
+/* Under a coarse pointer every control rises to at least 32px (d4); WordPress's
+ * own mobile admin already makes its controls taller, and ours follow above. */
+@media (pointer: coarse) {
+	.brawnbase-chip-remove {
+		width: 32px;
+		height: 32px;
+	}
+
+	.brawnbase .button-link.brawnbase-why-button {
+		min-height: 32px;
+		padding-inline: 4px;
+		margin-inline: -4px;
+	}
+
+	.brawnbase .brawnbase-popover {
+		padding-inline-end: 40px;
+	}
+
+	.brawnbase .button-link.brawnbase-popover-close {
+		top: 4px;
+		inset-inline-end: 4px;
+		width: 32px;
+		height: 32px;
+	}
+}
+
+/* ---- the full-site restore dialog and its result (`docs/adr/0098`, approved in `plans/phase_87.md` `87.2n`) ---- */
+
+/* shadcn's `field-choice-card` inside an `alert-dialog`, as a native `<dialog>`
+ * and radio inputs on the plugin's tokens (`docs/adr/0088` d1). */
+.brawnbase-restore-dialog {
+	width: min(640px, calc(100vw - 32px));
+	max-height: calc(100vh - 32px);
+	padding: 0;
+	border: 0;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-card);
+	color: var(--brawnbase-foreground);
+	box-shadow: 0 8px 32px color-mix(in oklab, var(--brawnbase-foreground) 24%, transparent);
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+}
+
+.brawnbase-restore-dialog::backdrop {
+	background: color-mix(in oklab, var(--brawnbase-foreground) 50%, transparent);
+}
+
+.brawnbase .brawnbase-restore-dialog [hidden],
+.brawnbase .brawnbase-restore-result [hidden] {
+	display: none;
+}
+
+.brawnbase-restore-dialog p,
+.brawnbase-restore-result p {
+	margin: 0;
+}
+
+.brawnbase-restore-dialog-head {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 20px 24px 0;
+}
+
+.brawnbase .brawnbase-restore-dialog-title {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	font-weight: 600;
+}
+
+.brawnbase-restore-dialog .brawnbase-restore-flag {
+	margin: 16px 24px 0;
+}
+
+.brawnbase-restore-flag {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 16px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-warning-wash);
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-restore-dialog div.brawnbase-restore-flag {
+	flex-direction: row;
+	align-items: flex-start;
+}
+
+.brawnbase-restore-flag a,
+.brawnbase-restore-flag strong {
+	color: inherit;
+	font-weight: 600;
+}
+
+.brawnbase-restore-flag svg.brawnbase-icon,
+.brawnbase-restore-caution svg.brawnbase-icon {
+	flex-shrink: 0;
+	margin-top: 2px;
+	color: currentColor;
+}
+
+/* A fieldset draws its legend in its top border, outside the padding; floated,
+ * the legend lays out as the first line of the content like any heading. */
+.brawnbase-restore-choices {
+	display: block;
+	margin: 0;
+	padding: 16px 24px 0;
+	border: 0;
+	min-width: 0;
+}
+
+.brawnbase .brawnbase-restore-choices > legend {
+	float: left;
+	width: 100%;
+	padding-bottom: 8px;
+}
+
+.brawnbase-restore-choices > .brawnbase-restore-choice {
+	clear: both;
+}
+
+.brawnbase-restore-choices > .brawnbase-restore-choice + .brawnbase-restore-choice {
+	margin-top: 8px;
+}
+
+.brawnbase .brawnbase-restore-heading {
+	margin: 0;
+	padding: 0 0 4px;
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-restore-choice {
+	display: flex;
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid var(--brawnbase-input);
+	border-radius: var(--brawnbase-radius-md);
+	cursor: pointer;
+}
+
+.brawnbase-restore-choice:has(input:checked) {
+	border-color: var(--brawnbase-primary);
+	background: var(--brawnbase-primary-wash);
+}
+
+.brawnbase-restore-choice input[type="radio"] {
+	flex-shrink: 0;
+	margin: 2px 0 0;
+	accent-color: var(--brawnbase-primary);
+}
+
+.brawnbase-restore-choice > span {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.brawnbase-restore-choice-title {
+	font-weight: 600;
+}
+
+.brawnbase-restore-dialog .brawnbase-restore-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 16px 24px 0;
+	padding: 12px 16px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase-restore-dialog .brawnbase-restore-replaces {
+	background: var(--brawnbase-destructive-wash);
+	color: var(--brawnbase-destructive-ink);
+}
+
+/* `112.5c`: the dialog's line on what visitors meet while the restore runs,
+ * true of both choices. */
+.brawnbase-restore-dialog .brawnbase-restore-closes {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 16px 24px 0;
+	color: var(--brawnbase-muted-foreground);
+}
+
+/* `112.7e`: what the restore keeps, one path a line, inside the dialog's
+ * margins like the lines around it. */
+.brawnbase-restore-dialog .brawnbase-restore-kept {
+	margin: 16px 24px 0;
+}
+
+.brawnbase-restore-kept-paths {
+	display: grid;
+	gap: 2px;
+	margin: 4px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase-restore-kept-paths li {
+	margin: 0;
+}
+
+.brawnbase-restore-kept-paths code {
+	padding: 0;
+	background: none;
+	font-size: inherit;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase-restore-closes svg.brawnbase-icon {
+	flex-shrink: 0;
+	margin-top: 2px;
+	color: currentColor;
+}
+
+.brawnbase-restore-flag.brawnbase-restore-replaced {
+	flex-direction: row;
+	align-items: flex-start;
+}
+
+.brawnbase-restore-replaced > div {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.brawnbase-restore-replaced p,
+.brawnbase-restore-replaced ul {
+	margin: 0;
+}
+
+.brawnbase-restore-replaced li {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase-restore-caution {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-restore-dialog-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 16px 24px 20px;
+}
+
+.brawnbase-restore-dialog-foot > p {
+	flex: 1 1 200px;
+}
+
+.brawnbase .button-primary.brawnbase-button-destructive,
+.brawnbase .button-primary.brawnbase-button-destructive:focus,
+.brawnbase .button-primary.brawnbase-button-destructive:hover {
+	background: var(--brawnbase-destructive);
+	border-color: var(--brawnbase-destructive);
+	color: var(--brawnbase-destructive-foreground);
+}
+
+.brawnbase-restore-result {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-top: 4px;
+}
+
+.brawnbase-restore-result-columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+	gap: 16px;
+}
+
+/* The canvas's two panels: what stayed, beside what came from the backup. */
+.brawnbase-restore-result-columns > div {
+	padding: 14px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase .brawnbase-restore-result-columns .brawnbase-restore-heading {
+	padding-bottom: 8px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-restore-result-columns .brawnbase-restore-list {
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase .brawnbase-restore-list {
+	margin: 0;
+	padding-left: 18px;
+	list-style: disc;
+}
+
+.brawnbase .brawnbase-restore-list li {
+	margin: 0;
+}
+
+/*
+ * The Asset Library tab and its Image CDN card, rebuilt to the owner's canvas
+ * (`plans/phase_113.md` `113.2`; the card's states are `plans/phase_105.md`
+ * `105.8g`'s): the page's heading, a feature card's head (icon, title, chip,
+ * the switch with its words), the month's count in a panel beside its figures,
+ * an info footer, hotlink protection as a card of its own, and the steps to
+ * use the library. Sizes, radii and colours are the product scale's tokens
+ * (`docs/adr/0088` d1), as on every tab.
+ */
+.brawnbase-assets > .brawnbase-postbox,
+.brawnbase-assets > .brawnbase-paused-card {
+	margin: 0;
+}
+
+.brawnbase-page-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.brawnbase .brawnbase-page-title {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-heading);
+	line-height: var(--brawnbase-text-heading-line-height);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .brawnbase-page-head-text p {
+	margin: 4px 0 0;
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+}
+
+/* The CDN's card and hotlink protection's share one holder, which `admin.js` redraws. */
+.brawnbase-cdn-holder {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+}
+
+/* No card yet (unread, or while it is read): no place in the screen's grid.
+ * Not :empty, which a holder of whitespace never matches. */
+.brawnbase-cdn-holder:not(:has(> *)) {
+	display: none;
+}
+
+.brawnbase-feature-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 24px;
+}
+
+/* The canvas's 44px mark, at a card's radius (`docs/adr/0088` d4). */
+.brawnbase-feature-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase .brawnbase-feature-icon svg.brawnbase-icon {
+	width: 22px;
+	height: 22px;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-feature-icon-accent {
+	background: var(--brawnbase-primary-wash);
+}
+
+.brawnbase .brawnbase-feature-icon-accent svg.brawnbase-icon {
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase-feature-text {
+	flex: 1 1 22.5rem;
+	min-width: 0;
+}
+
+.brawnbase .brawnbase-feature-text p {
+	margin: 4px 0 0;
+	max-width: 40rem;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-feature-text p:has(> .brawnbase-link) {
+	margin-top: 8px;
+}
+
+.brawnbase-feature-title-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.brawnbase .brawnbase-feature-title {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-subheading);
+	line-height: var(--brawnbase-text-subheading-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-feature-title-row .brawnbase-status-chip {
+	height: 24px;
+	padding: 0 10px;
+	gap: 6px;
+}
+
+.brawnbase-feature-control {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 24px;
+}
+
+.brawnbase-feature-control-label {
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-cdn-body {
+	display: grid;
+	gap: 20px;
+	padding: 0 24px 24px;
+	min-width: 0;
+	container-type: inline-size;
+}
+
+/*
+ * The month's count beside its two figures, all one height, in one row while
+ * the card is wide enough; below it, the count over the figures. Measured by
+ * the card's own width, since WordPress's menu and the rail decide what is
+ * left of the window.
+ */
+.brawnbase-cdn-grid {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+}
+
+.brawnbase-cdn-grid.has-figures {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+@container (max-width: 45rem) {
+	.brawnbase-cdn-grid.has-figures {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.brawnbase-cdn-panel {
+	display: grid;
+	align-content: start;
+	gap: 10px;
+	padding: 20px;
+	min-width: 0;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+.brawnbase-cdn-panel > * {
+	margin: 0;
+}
+
+/* The count's own rhythm, as the canvas spaces it: 6px to the figure, 12px to the bar, 10px under it. */
+.brawnbase-cdn-usage {
+	gap: 0;
+}
+
+.brawnbase .brawnbase-cdn-usage > .brawnbase-figure {
+	margin-top: 6px;
+}
+
+.brawnbase-cdn-usage > .brawnbase-cdn-meter,
+.brawnbase-cdn-usage > .brawnbase-cdn-zones {
+	margin-top: 12px;
+}
+
+.brawnbase .brawnbase-cdn-usage > .brawnbase-cdn-meter-foot,
+.brawnbase .brawnbase-cdn-usage > p.brawnbase-meta {
+	margin-top: 10px;
+}
+
+.brawnbase-cdn-panel-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.brawnbase-cdn-panel-head > .brawnbase-meta {
+	margin-left: auto;
+}
+
+.brawnbase .brawnbase-eyebrow {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-cdn-meter {
+	height: 10px;
+	border-radius: 999px;
+	overflow: hidden;
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase-cdn-meter i {
+	display: block;
+	height: 100%;
+	min-width: 10px;
+	border-radius: inherit;
+	background: var(--brawnbase-primary);
+}
+
+.brawnbase-cdn-meter-foot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 4px 12px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-cdn-meter-foot b {
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-cdn-figures {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+	gap: 20px;
+	margin: 0;
+	min-width: 0;
+}
+
+/* One tile for the card's figures, here and in the preflight's
+ * `.brawnbase-cdn-stats`. The figure reads above its label; the source keeps
+ * `dt` first, as `dl` requires. */
+.brawnbase-cdn-figure,
+.brawnbase-cdn-stats > div {
+	display: grid;
+	align-content: start;
+	gap: 2px;
+	padding: 16px;
+	border-radius: var(--brawnbase-radius-tile);
+	background: var(--brawnbase-muted);
+	min-width: 0;
+}
+
+.brawnbase .brawnbase-cdn-figure-value,
+.brawnbase-cdn-stats dd {
+	order: -1;
+	margin: 0;
+	font-size: var(--brawnbase-text-figure);
+	line-height: var(--brawnbase-text-figure-line-height);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-cdn-figure dt {
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-cdn-figure dd {
+	margin: 0;
+}
+
+.brawnbase-feature-foot {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 14px 24px;
+	border-top: 1px solid var(--brawnbase-border);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-feature-foot p {
+	margin: 0;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.brawnbase .brawnbase-feature-foot svg.brawnbase-icon {
+	margin-top: 0;
+}
+
+/* Use your library on this site. */
+.brawnbase-library {
+	display: grid;
+	gap: 0;
+	padding: 24px;
+}
+
+.brawnbase-library-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.brawnbase .brawnbase-library-head svg.brawnbase-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.brawnbase-library-pool {
+	margin-left: auto;
+}
+
+.brawnbase .brawnbase-library-lead {
+	margin: 6px 0 0;
+	max-width: 45rem;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-library-steps {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+	gap: 12px;
+	margin: 20px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase .brawnbase-library-steps li {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+.brawnbase-step-number {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: var(--brawnbase-primary-wash);
+	color: var(--brawnbase-primary);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.brawnbase-library-steps li > span:last-child {
+	padding-top: 4px;
+}
+
+.brawnbase-library > .brawnbase-actions {
+	margin-top: 20px;
+}
+
+.brawnbase-assets .brawnbase-actions .button .brawnbase-icon,
+.brawnbase-page-head .button .brawnbase-icon {
+	width: 12px;
+	height: 12px;
+}
+
+.brawnbase-cdn-zones {
+	display: grid;
+	grid-template-columns: 7fr 4fr;
+	gap: 3px;
+	align-items: start;
+}
+
+.brawnbase-cdn-zones.has-billing {
+	grid-template-columns: 5fr 3fr 3fr;
+}
+
+.brawnbase-cdn-zone {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+
+.brawnbase-cdn-bar {
+	height: 8px;
+	border-radius: var(--brawnbase-radius-sm);
+	overflow: hidden;
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase-cdn-bar i {
+	display: block;
+	height: 100%;
+}
+
+.brawnbase-cdn-bar-included i {
+	background: var(--brawnbase-primary);
+}
+
+/* Hatched as well as coloured, so the billed zone reads without colour. */
+.brawnbase-cdn-bar-billed {
+	background: repeating-linear-gradient(135deg, var(--brawnbase-warning-wash) 0 4px, transparent 4px 8px), var(--brawnbase-muted);
+}
+
+.brawnbase-cdn-bar-billed i {
+	background: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-cdn-bar-own {
+	background: transparent;
+	box-shadow: inset 0 0 0 1px var(--brawnbase-input);
+}
+
+.brawnbase-cdn-zone-label {
+	min-width: 0;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-cdn-zone-label b {
+	display: block;
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-cdn-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: 12px;
+	margin: 0;
+}
+
+.brawnbase-cdn-note {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 10px 12px;
+	border-radius: var(--brawnbase-radius-md);
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase-cdn-note[hidden] {
+	display: none;
+}
+
+.brawnbase-cdn-note.is-warn {
+	background: var(--brawnbase-warning-wash);
+}
+
+.brawnbase .brawnbase-cdn-note > svg.brawnbase-icon {
+	flex: none;
+	margin-top: 2px;
+}
+
+.brawnbase .brawnbase-cdn-note.is-warn > svg.brawnbase-icon {
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase-cdn-note-body {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+}
+
+.brawnbase-cdn-note-body p {
+	margin: 0;
+}
+
+.brawnbase-status-off {
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-switch input:disabled ~ .brawnbase-switch-track,
+.brawnbase-switch input:disabled ~ .brawnbase-switch-thumb {
+	opacity: 0.55;
+}
+
+/* The words beside their box, never wrapped under it. */
+.brawnbase .brawnbase-unverified-restore label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.brawnbase .brawnbase-unverified-restore label input[type='checkbox'] {
+	flex-shrink: 0;
+	margin: 0;
+}
+
+/*
+ * `plans/phase_112.md` `112.1`: the confirmation an archive this site has no
+ * record of waits on, its facts as label and value.
+ */
+.brawnbase-unverified-facts {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 4px 12px;
+	margin: 12px 0;
+}
+
+.brawnbase-unverified-facts dt {
+	font-weight: 600;
+}
+
+.brawnbase-unverified-facts dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/*
+ * ---- Backup & restore, as `plans/phase_113.md` `113.1` built it ----
+ * The owner's canvas: the status card with its stats strip, the history with
+ * its filter, row actions and details panel, and the rail's storage pool.
+ * Every size, colour and radius is a token (`docs/adr/0088` d1).
+ */
+
+/* The header: the brand and the version chip on one side. */
+.brawnbase-header-start {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.brawnbase-version {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: var(--brawnbase-muted);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	white-space: nowrap;
+}
+
+.brawnbase .brawnbase-version code {
+	padding: 0;
+	background: none;
+	font-size: inherit;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-version-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding-inline-start: 6px;
+	border-inline-start: 1px solid var(--brawnbase-input);
+	line-height: 12px;
+	font-weight: 600;
+}
+
+/* A dot, then the word, so the state is never colour-only. */
+.brawnbase-version-state::before {
+	content: '';
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: currentColor;
+}
+
+.brawnbase-version-latest {
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase .brawnbase-version-update {
+	color: var(--brawnbase-warning-ink);
+	text-decoration: none;
+}
+
+.brawnbase a.brawnbase-version-update:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.brawnbase .brawnbase-version-update svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+}
+
+.brawnbase-nav-badge-ok {
+	background: var(--brawnbase-success-wash);
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase-nav-badge-warn {
+	background: var(--brawnbase-warning-wash);
+	color: var(--brawnbase-warning-ink);
+}
+
+/* The Roadmap's *New*, in the accent, as the canvas draws it (`113.4`). */
+.brawnbase-nav-badge-accent {
+	background: var(--brawnbase-primary-wash);
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase-pool {
+	display: grid;
+	gap: 8px;
+	padding: 16px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-accent);
+}
+
+/* On the panel's fill the muted track would vanish. */
+.brawnbase-pool .brawnbase-progress {
+	background: var(--brawnbase-border);
+}
+
+.brawnbase .brawnbase-pool p {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-pool-label {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-pool-figure {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-pool-figure strong {
+	color: var(--brawnbase-foreground);
+	font-weight: 600;
+}
+
+.brawnbase-progress-warn .brawnbase-progress-bar {
+	background: var(--brawnbase-warning-ink);
+}
+
+/* The status card: the state over the stats strip, one card. */
+.brawnbase-overview {
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+	overflow: hidden;
+}
+
+.brawnbase-overview .brawnbase-hero {
+	border: 0;
+	border-radius: 0;
+}
+
+.brawnbase .brawnbase-hero-title {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px 10px;
+}
+
+.brawnbase .brawnbase-stats {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin: 0;
+	border-top: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-stat {
+	display: grid;
+	align-content: start;
+	gap: 4px;
+	padding: 16px 20px;
+	min-width: 0;
+}
+
+.brawnbase-stat + .brawnbase-stat {
+	border-left: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase .brawnbase-stat dt {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-stat dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase .brawnbase-stat .brawnbase-stat-value {
+	font-size: var(--brawnbase-text-subheading);
+	line-height: var(--brawnbase-text-subheading-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .brawnbase-stat-outcome {
+	font-weight: 600;
+}
+
+.brawnbase-stat-time {
+	font-weight: 400;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-stat-outcome-ok {
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase .brawnbase-stat-outcome-failed {
+	color: var(--brawnbase-destructive-ink);
+}
+
+/* A restore under way: muted, as its status chip is (`plans/phase_112.md` `112.8`). */
+.brawnbase .brawnbase-stat-outcome-running {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-stat-warning {
+	display: flex;
+	gap: 4px;
+	align-items: flex-start;
+	margin-top: 4px;
+	color: var(--brawnbase-warning-ink);
+}
+
+.brawnbase .brawnbase-stat-warning svg.brawnbase-icon {
+	flex-shrink: 0;
+	width: 14px;
+	height: 14px;
+	margin-top: 2px;
+}
+
+/* The history card. */
+.brawnbase-history {
+	position: relative;
+}
+
+.brawnbase-history-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 16px;
+	padding: 20px 24px;
+}
+
+.brawnbase .brawnbase-history-head p {
+	margin: 2px 0 0;
+}
+
+.brawnbase .brawnbase-history-title {
+	margin: 0;
+	padding: 0;
+	font-size: var(--brawnbase-text-subheading);
+	line-height: var(--brawnbase-text-subheading-line-height);
+	font-weight: 600;
+}
+
+.brawnbase-history-tools {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px 16px;
+}
+
+/* A segmented control from native radios: the arrow keys move between them. */
+.brawnbase .brawnbase-segmented {
+	display: inline-flex;
+	gap: 2px;
+	margin: 0;
+	padding: 2px;
+	border: 0;
+	border-radius: var(--brawnbase-radius-md);
+	background: var(--brawnbase-muted);
+	box-shadow: inset 0 0 0 1px var(--brawnbase-input);
+}
+
+.brawnbase .brawnbase-segmented label {
+	position: relative;
+	display: inline-flex;
+}
+
+.brawnbase .brawnbase-segmented input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.brawnbase .brawnbase-segmented span {
+	display: inline-flex;
+	align-items: center;
+	height: 28px;
+	padding: 0 12px;
+	border-radius: var(--brawnbase-radius-sm);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-segmented input:checked + span {
+	background: var(--brawnbase-card);
+	box-shadow: inset 0 0 0 1px var(--brawnbase-border);
+	color: var(--brawnbase-foreground);
+	font-weight: 600;
+}
+
+.brawnbase .brawnbase-segmented input:focus-visible + span {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 1px;
+}
+
+.brawnbase .brawnbase-history-table td {
+	vertical-align: middle;
+}
+
+.brawnbase .brawnbase-row-date {
+	display: block;
+	white-space: nowrap;
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .brawnbase-col-size {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.brawnbase .brawnbase-col-actions {
+	text-align: right;
+}
+
+.brawnbase .brawnbase-chain-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: var(--brawnbase-muted);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-muted-foreground);
+	white-space: nowrap;
+}
+
+.brawnbase .brawnbase-chain-full {
+	background: var(--brawnbase-primary-wash);
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase .brawnbase-chain-badge svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+	color: currentColor;
+}
+
+.brawnbase .brawnbase-row-actions {
+	position: relative;
+	display: inline-flex;
+	gap: 6px;
+	justify-content: flex-end;
+}
+
+.brawnbase .brawnbase-row-actions form {
+	margin: 0;
+}
+
+/* An icon button keeps a control's height and its name for
+ * a screen reader; the tip repeats the name for sight, on hover and focus. */
+.brawnbase .button.brawnbase-icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--brawnbase-control);
+	min-height: var(--brawnbase-control);
+	padding: 0;
+}
+
+.brawnbase .brawnbase-icon-button svg.brawnbase-icon {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+}
+
+/* Beside the row's buttons and level with them: the table's scroll box clips
+ * above its first row and below its last, so a tip stays inside its own. */
+.brawnbase [data-brawnbase-tip]:hover::after,
+.brawnbase [data-brawnbase-tip]:focus-visible::after {
+	content: attr(data-brawnbase-tip);
+	position: absolute;
+	inset-inline-end: calc(100% + 8px);
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 5;
+	width: max-content;
+	max-width: 240px;
+	padding: 4px 8px;
+	border-radius: var(--brawnbase-radius-sm);
+	background: var(--brawnbase-foreground);
+	color: var(--brawnbase-card);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 400;
+	text-align: start;
+	white-space: normal;
+	pointer-events: none;
+}
+
+/* A `.button-link` now, so WordPress's `.wp-core-ui .button-link { margin: 0 }`
+ * would take the gap from its heading without the class here. */
+.brawnbase .button-link.brawnbase-th-hint {
+	margin-inline-start: 4px;
+	color: inherit;
+}
+
+.brawnbase .brawnbase-history-table tr.is-hidden {
+	display: none;
+}
+
+.brawnbase .brawnbase-history-table tr.is-selected td {
+	background: var(--brawnbase-primary-wash);
+}
+
+.brawnbase-history-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+	padding: 14px 24px;
+	border-top: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase .brawnbase-history-foot p {
+	margin: 0;
+}
+
+/* The details panel: beside the list, as the dashboard's asset panel sits,
+ * kept in view while the list scrolls; under it on a narrow screen. It never
+ * covers a row. */
+.brawnbase-history.has-details .brawnbase-history-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 340px;
+	align-items: start;
+}
+
+.brawnbase-history-main {
+	min-width: 0;
+}
+
+.brawnbase .brawnbase-history.has-details .brawnbase-details {
+	position: sticky;
+	top: 48px;
+	margin: 0 20px 20px 0;
+}
+
+.brawnbase .brawnbase-history.has-details .brawnbase-details-facts,
+.brawnbase .brawnbase-history.has-details .brawnbase-details-counts {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.brawnbase .brawnbase-history .brawnbase-col-date {
+	min-width: 9em;
+}
+
+/* Beside the open panel the list is narrow, and there a date may wrap. */
+.brawnbase .brawnbase-history.has-details .brawnbase-row-date {
+	white-space: normal;
+}
+
+.brawnbase .brawnbase-details {
+	display: grid;
+	gap: 12px;
+	margin: 0 24px 20px;
+	padding: 16px 20px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-card);
+	box-shadow: inset 0 0 0 1px var(--brawnbase-border), 0 0 0 3px var(--brawnbase-primary-wash);
+}
+
+.brawnbase .brawnbase-details[hidden] {
+	display: none;
+}
+
+.brawnbase .brawnbase-details:focus {
+	outline: none;
+}
+
+.brawnbase-details-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.brawnbase .brawnbase-details-title {
+	margin: 0;
+	font-size: var(--brawnbase-text-ui-title);
+	line-height: var(--brawnbase-text-ui-title-line-height);
+	font-weight: 600;
+}
+
+.brawnbase-details-nav {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.brawnbase .brawnbase-details-facts {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px 16px;
+	margin: 0;
+}
+
+.brawnbase .brawnbase-details-facts dt {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-details-facts dd {
+	margin: 0;
+	font-weight: 600;
+}
+
+.brawnbase .brawnbase-details p,
+.brawnbase .brawnbase-details-heading {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-details-heading {
+	font-size: var(--brawnbase-text-ui);
+	font-weight: 600;
+}
+
+.brawnbase .brawnbase-details .brawnbase-portability-gaps {
+	margin-top: 0;
+}
+
+.brawnbase-details-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* The restore and migration cards share a row; migration alone fills it. */
+.brawnbase-two-col-single {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.brawnbase .brawnbase-field-label {
+	display: block;
+	margin: 4px 0 6px;
+	font-weight: 600;
+}
+
+.brawnbase-migrate-row {
+	display: flex;
+	gap: 8px;
+}
+
+.brawnbase .brawnbase-migrate-row input {
+	flex: 1;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.brawnbase .brawnbase-migrate-intro {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-migrate-form p {
+	margin: 6px 0 0;
+}
+
+.brawnbase .brawnbase-capture-notes {
+	margin-top: 4px;
+	border-radius: var(--brawnbase-radius-lg);
+	box-shadow: inset 0 0 0 1px var(--brawnbase-border);
+}
+
+.brawnbase .brawnbase-capture-notes summary {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	min-height: 44px;
+	padding: 10px 14px;
+	box-sizing: border-box;
+	cursor: pointer;
+	list-style: none;
+}
+
+.brawnbase .brawnbase-capture-notes summary::-webkit-details-marker {
+	display: none;
+}
+
+.brawnbase .brawnbase-capture-notes summary svg.brawnbase-icon {
+	width: 16px;
+	height: 16px;
+}
+
+/* The row's own arrow, at its end as the canvas draws it: down, then up once open. */
+.brawnbase .brawnbase-capture-notes summary svg.brawnbase-capture-chevron {
+	margin-left: auto;
+	transform: rotate(90deg);
+}
+
+.brawnbase .brawnbase-capture-notes[open] summary svg.brawnbase-capture-chevron {
+	transform: rotate(-90deg);
+}
+
+.brawnbase .brawnbase-capture-notes .brawnbase-portability-gaps {
+	margin: 0;
+	padding: 0 16px 16px;
+}
+
+.brawnbase .brawnbase-leftover-list {
+	display: grid;
+	gap: 8px;
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase .brawnbase-leftover-list li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+}
+
+/* Without JavaScript the details panel never opens; each row downloads its report instead. */
+.no-js .brawnbase [data-brawnbase-details] {
+	display: none;
+}
+
+.brawnbase .brawnbase-leftover-list code {
+	overflow-wrap: anywhere;
+}
+
+.brawnbase .brawnbase-leftover-list .brawnbase-leftover-failed {
+	flex-basis: 100%;
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase .button.brawnbase-button-destructive-outline {
+	border-color: var(--brawnbase-destructive-ink);
+	color: var(--brawnbase-destructive-ink);
+}
+
+/* A date wraps before the table runs out of room. */
+@container brawnbase-table (min-width: 700px) and (max-width: 799px) {
+	.brawnbase .brawnbase-history-table .brawnbase-row-date {
+		white-space: normal;
+	}
+}
+
+@container brawnbase-table (max-width: 699px) {
+	.brawnbase .brawnbase-history-table tr.is-hidden {
+		display: none;
+	}
+
+	/* The whole block, since its cells no longer meet. */
+	.brawnbase .brawnbase-history-table tr.is-selected {
+		background: var(--brawnbase-primary-wash);
+	}
+
+	.brawnbase .brawnbase-history-table tr.is-selected td {
+		background: transparent;
+	}
+
+	.brawnbase .brawnbase-history-table .brawnbase-col-date,
+	.brawnbase .brawnbase-history-table .brawnbase-col-actions {
+		min-width: 0;
+		text-align: left;
+	}
+
+	.brawnbase .brawnbase-row-actions {
+		justify-content: flex-start;
+	}
+
+	/* Above its own row's words: the buttons start at the row's edge here. */
+	.brawnbase [data-brawnbase-tip]:hover::after,
+	.brawnbase [data-brawnbase-tip]:focus-visible::after {
+		inset-inline-end: auto;
+		inset-inline-start: 0;
+		top: auto;
+		bottom: calc(100% + 6px);
+		transform: none;
+	}
+}
+
+/* Room beside the row's words for its actions. */
+@container brawnbase-table (min-width: 440px) and (max-width: 699px) {
+	.brawnbase-postbox .brawnbase-history-table tbody tr {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas:
+			"date date actions"
+			"type size actions"
+			"status status status";
+		align-items: center;
+		gap: 4px 16px;
+	}
+
+	.brawnbase-postbox .brawnbase-history-table tbody td:nth-child(3) {
+		text-align: left;
+	}
+
+	.brawnbase-postbox .brawnbase-history-table tbody td:nth-child(4),
+	.brawnbase-postbox .brawnbase-history-table tbody td:nth-child(5) {
+		margin-top: 0;
+	}
+
+	.brawnbase .brawnbase-row-actions [data-brawnbase-tip]:hover::after,
+	.brawnbase .brawnbase-row-actions [data-brawnbase-tip]:focus-visible::after {
+		inset-inline-end: calc(100% + 8px);
+		inset-inline-start: auto;
+		max-width: 200px;
+		top: 50%;
+		bottom: auto;
+		transform: translateY(-50%);
+	}
+}
+
+/* And beside those for its size, so a row is two lines. */
+@container brawnbase-table (min-width: 580px) and (max-width: 699px) {
+	.brawnbase-postbox .brawnbase-history-table tbody tr {
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			"date date size actions"
+			"type status status actions";
+	}
+
+	.brawnbase-postbox .brawnbase-history-table tbody td:nth-child(2),
+	.brawnbase-postbox .brawnbase-history-table tbody td:nth-child(4) {
+		align-self: start;
+	}
+
+	.brawnbase .brawnbase-row-actions [data-brawnbase-tip]:hover::after,
+	.brawnbase .brawnbase-row-actions [data-brawnbase-tip]:focus-visible::after {
+		max-width: 240px;
+	}
+}
+
+@media (max-width: 1100px) {
+	.brawnbase .brawnbase-stats {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.brawnbase-stat:nth-child(3) {
+		border-left: 0;
+	}
+
+	.brawnbase-stat:nth-child(n + 3) {
+		border-top: 1px solid var(--brawnbase-border);
+	}
+
+	.brawnbase .brawnbase-details-facts {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.brawnbase-history.has-details .brawnbase-history-body {
+		display: block;
+	}
+
+	.brawnbase .brawnbase-history.has-details .brawnbase-details {
+		position: static;
+		margin: 0 24px 20px;
+	}
+}
+
+/* WordPress's own collapse point. */
+@media (max-width: 782px) {
+	.brawnbase-header-start {
+		flex-wrap: wrap;
+	}
+
+	.brawnbase-overview .brawnbase-hero {
+		padding: 16px;
+	}
+
+	.brawnbase .brawnbase-hero .brawnbase-actions {
+		width: 100%;
+	}
+
+	.brawnbase .brawnbase-hero .brawnbase-actions form {
+		flex: 1;
+	}
+
+	.brawnbase .brawnbase-hero .brawnbase-actions .button {
+		width: 100%;
+		justify-content: center;
+	}
+
+	.brawnbase-stat {
+		padding: 12px 16px;
+	}
+
+	.brawnbase-history-head,
+	.brawnbase-history-foot {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
+	.brawnbase .brawnbase-details {
+		margin: 0 16px 16px;
+		padding: 16px;
+	}
+
+	.brawnbase-migrate-row {
+		flex-direction: column;
+	}
+}
+
+@media (max-width: 480px) {
+	.brawnbase .brawnbase-stats {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.brawnbase-stat + .brawnbase-stat {
+		border-left: 0;
+		border-top: 1px solid var(--brawnbase-border);
+	}
+}
+
+/*
+ * The Security tab, rebuilt to the owner's canvas (`plans/phase_113.md`
+ * `113.3`): the verdict, four tiles, the cards that need a look, every
+ * component, how checks work and *View changes*. Sizes, radii and colours
+ * are the product scale's tokens (`docs/adr/0088` d1), as on every tab.
+ */
+.brawnbase-security > .brawnbase-postbox,
+.brawnbase-security > .brawnbase-hero,
+.brawnbase-security > .brawnbase-tiles {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+	gap: 20px;
+	margin: 0;
+}
+
+.brawnbase-tile {
+	display: grid;
+	align-content: start;
+	gap: 10px;
+	padding: 20px;
+	min-width: 0;
+	background: var(--brawnbase-card);
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+.brawnbase .brawnbase-tile dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase .brawnbase-tile-label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-tile-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--brawnbase-radius-tile);
+}
+
+.brawnbase-tile-icon svg.brawnbase-icon {
+	width: 18px;
+	height: 18px;
+}
+
+/* The canvas's line under a tile's value, and the history's own small print. */
+.brawnbase .brawnbase-tile dd.brawnbase-meta,
+.brawnbase .brawnbase-stat .brawnbase-meta,
+.brawnbase .brawnbase-table .description {
+	font-size: var(--brawnbase-text-small);
+	line-height: var(--brawnbase-text-ui-line-height);
+}
+
+.brawnbase .brawnbase-tile-value {
+	font-size: var(--brawnbase-text-figure);
+	line-height: var(--brawnbase-text-figure-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase .brawnbase-tile-note {
+	display: flex;
+	gap: 6px;
+	align-items: flex-start;
+	margin-top: 4px;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-tile-note svg.brawnbase-icon {
+	flex-shrink: 0;
+	width: 14px;
+	height: 14px;
+	margin-top: 2px;
+}
+
+/* One tone set for the tiles' icons and the table's states. */
+.brawnbase-tone-ok {
+	background: var(--brawnbase-success-wash);
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase-tone-warn {
+	background: var(--brawnbase-destructive-wash);
+	color: var(--brawnbase-destructive-ink);
+}
+
+.brawnbase-tone-neutral {
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-muted-foreground);
+}
+
+/* The accent, as the canvas's `acc` chip (`113.4`'s *You're up to date*). */
+.brawnbase-tone-accent {
+	background: var(--brawnbase-primary-wash);
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase-state-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.brawnbase-state-chip svg.brawnbase-icon {
+	width: 12px;
+	height: 12px;
+}
+
+/* A state that is no verdict (not checked) is words, not a badge, as the canvas draws it. */
+.brawnbase-state-chip.brawnbase-tone-neutral {
+	height: auto;
+	padding: 0;
+	background: transparent;
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	font-weight: 400;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-state-detail {
+	display: block;
+	margin-top: 2px;
+}
+
+/*
+ * The components table as the canvas measures (`113.3`): 12px rows, the
+ * short columns at fixed widths, and the type in muted text. The rest is
+ * every table's, above.
+ */
+.brawnbase-history .brawnbase-postbox-inside-flush {
+	padding: 0;
+}
+
+.brawnbase-postbox .brawnbase-components-table {
+	table-layout: fixed;
+}
+
+/*
+ * Border-box, so each column's text starts where the canvas's does: its
+ * grid columns are 110, 110, 150 and 170px with no padding, and a cell
+ * carries 12px each side (24px on the row's last edge, so 170 + 36).
+ */
+.brawnbase-components-table .brawnbase-col-type,
+.brawnbase-components-table .brawnbase-col-version,
+.brawnbase-components-table .brawnbase-col-vulnerability,
+.brawnbase-components-table .brawnbase-col-integrity {
+	box-sizing: border-box;
+}
+
+.brawnbase-components-table .brawnbase-col-type,
+.brawnbase-components-table .brawnbase-col-version {
+	width: 110px;
+}
+
+.brawnbase-components-table .brawnbase-col-vulnerability {
+	width: 150px;
+}
+
+.brawnbase-components-table .brawnbase-col-integrity {
+	width: 206px;
+}
+
+/* A plan without file integrity ends on this column: 150 + 36, so its heading never breaks. */
+.brawnbase-components-table .brawnbase-col-vulnerability:last-child {
+	width: 186px;
+}
+
+.brawnbase-postbox .brawnbase-components-table td.brawnbase-meta {
+	color: var(--brawnbase-muted-foreground);
+}
+
+/* Only as a table: in a narrow box each row is a card (the rules below). */
+@container brawnbase-table (min-width: 700px) {
+	.brawnbase-postbox .brawnbase-components-table tbody td,
+	.brawnbase-postbox .brawnbase-components-table tbody th {
+		padding-top: 12px;
+		padding-bottom: 12px;
+	}
+}
+
+/* The row's header cell reads as a cell, not as a column heading. */
+.brawnbase-postbox .brawnbase-components-table tbody th {
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.brawnbase-postbox .brawnbase-components-table tbody tr:last-child th {
+	border-bottom: 0;
+}
+
+.brawnbase-postbox .brawnbase-components-table tbody tr:hover th {
+	background: var(--brawnbase-accent);
+}
+
+/* The system's monospace: the plugin ships no font (`plans/phase_112.md` `112.6d`). */
+.brawnbase .brawnbase-version-cell,
+.brawnbase .brawnbase-path,
+.brawnbase .brawnbase-security .brawnbase-finding-meta,
+.brawnbase .brawnbase-security .brawnbase-finding-cve {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase-components [data-brawnbase-component-extra][hidden] {
+	display: none;
+}
+
+.brawnbase-finding-row > .brawnbase-actions {
+	flex-shrink: 0;
+	flex-wrap: wrap;
+}
+
+.brawnbase-finding-row > .brawnbase-actions form {
+	margin: 0;
+}
+
+/* `105.9cm`: a row whose actions are its own form, and the spinner beside an update's heading. */
+.brawnbase-finding-row > form.brawnbase-actions {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-finding-title > .brawnbase-icon {
+	vertical-align: -3px;
+	margin-right: 4px;
+}
+
+.brawnbase .brawnbase-update-error {
+	margin-top: 4px;
+}
+
+.brawnbase .brawnbase-update-error summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--brawnbase-primary);
+}
+
+.brawnbase .brawnbase-update-error pre {
+	margin: 6px 0 0;
+	padding: 8px 12px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-sm);
+	background: var(--brawnbase-muted);
+	font-size: var(--brawnbase-text-ui-meta);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* `105.9cm3`: an update's pictures of the site's page, before and after it. */
+.brawnbase .brawnbase-update-pictures {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 10px;
+}
+
+.brawnbase .brawnbase-update-picture {
+	width: 10rem;
+	margin: 0;
+}
+
+.brawnbase .brawnbase-update-picture a {
+	display: block;
+	border-radius: var(--brawnbase-radius-md);
+}
+
+.brawnbase .brawnbase-update-picture a:focus-visible {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 2px;
+}
+
+.brawnbase .brawnbase-update-picture img,
+.brawnbase .brawnbase-update-picture-empty {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-md);
+}
+
+.brawnbase .brawnbase-update-picture img {
+	object-fit: cover;
+	object-position: top;
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase .brawnbase-update-picture-empty {
+	display: grid;
+	place-items: center;
+	padding: 0 8px;
+	border-style: dashed;
+	background: var(--brawnbase-muted);
+	color: var(--brawnbase-muted-foreground);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	text-align: center;
+}
+
+.brawnbase .brawnbase-update-picture figcaption {
+	margin-top: 4px;
+	color: var(--brawnbase-muted-foreground);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+}
+
+.brawnbase .brawnbase-update-picture-detail {
+	display: block;
+}
+
+.brawnbase .brawnbase-how-checks {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+	gap: 24px;
+	padding: 24px;
+}
+
+.brawnbase .brawnbase-how-checks p {
+	margin: 6px 0 0;
+}
+
+.brawnbase .brawnbase-how-checks-list {
+	display: grid;
+	gap: 10px;
+	align-content: start;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase .brawnbase-how-checks-list li {
+	display: flex;
+	gap: 10px;
+	margin: 0;
+}
+
+.brawnbase-how-checks-list svg.brawnbase-icon {
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+	color: var(--brawnbase-success-ink);
+}
+
+/* `wp_text_diff()`'s table, as WordPress's revisions screen draws it. */
+.brawnbase-changes:focus {
+	outline: 2px solid var(--brawnbase-ring);
+	outline-offset: 2px;
+}
+
+.brawnbase-diff {
+	overflow-x: auto;
+}
+
+.brawnbase .brawnbase-diff table.diff {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+}
+
+.brawnbase .brawnbase-diff table.diff th {
+	padding: 6px 8px;
+	text-align: left;
+	font-family: inherit;
+	font-weight: 600;
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase .brawnbase-diff table.diff td {
+	padding: 2px 8px;
+	vertical-align: top;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase .brawnbase-diff .diff-deletedline,
+.brawnbase .brawnbase-diff .diff-deletedline del {
+	background: var(--brawnbase-destructive-wash);
+}
+
+.brawnbase .brawnbase-diff .diff-addedline,
+.brawnbase .brawnbase-diff .diff-addedline ins {
+	background: var(--brawnbase-success-wash);
+}
+
+.brawnbase .brawnbase-diff del,
+.brawnbase .brawnbase-diff ins {
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.brawnbase .brawnbase-diff .dashicons {
+	width: 1em;
+	height: 1em;
+	font-size: inherit;
+}
+
+@container brawnbase-table (max-width: 699px) {
+	/*
+	 * Each component is a block: its name and version, its type, then its
+	 * states, as the history's rows are (`87.2o`). The header row is hidden,
+	 * not removed: the cells are still a table's to a screen reader.
+	 */
+	.brawnbase-postbox .brawnbase-components-table tbody tr {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"name version"
+			"type type"
+			"vulnerability vulnerability"
+			"integrity integrity";
+	}
+
+	/* :first-child outranks the shared table's 20px first-cell padding. */
+	.brawnbase-postbox .brawnbase-components-table tbody th:first-child {
+		display: block;
+		grid-area: name;
+		padding: 0;
+		border: 0;
+	}
+
+	.brawnbase-postbox .brawnbase-components-table tbody tr:hover th {
+		background: transparent;
+	}
+
+	.brawnbase-postbox .brawnbase-components-table tbody td:nth-child(2) {
+		grid-area: type;
+	}
+
+	.brawnbase-postbox .brawnbase-components-table tbody td:nth-child(3) {
+		grid-area: version;
+		text-align: right;
+	}
+
+	.brawnbase-postbox .brawnbase-components-table tbody td:nth-child(4) {
+		grid-area: vulnerability;
+		margin-top: 4px;
+	}
+
+	.brawnbase-postbox .brawnbase-components-table tbody td:nth-child(5) {
+		grid-area: integrity;
+		margin-top: 4px;
+	}
+}
+
+@media (max-width: 782px) {
+	.brawnbase-finding-row {
+		flex-wrap: wrap;
+	}
+
+	.brawnbase-finding-row > .brawnbase-actions {
+		width: 100%;
+	}
+}
+
+/*
+ * The Asset Library tab at WordPress's 782px admin collapse (`113.2`): the
+ * cards' padding at the phone scale the other tabs use (the count's grid
+ * follows the card's own width, above).
+ */
+@media (max-width: 782px) {
+	.brawnbase-cdn-figures {
+		gap: 12px;
+	}
+
+	.brawnbase-feature-head,
+	.brawnbase-library {
+		padding: 16px;
+	}
+
+	.brawnbase-cdn-body {
+		padding: 0 16px 16px;
+	}
+
+	.brawnbase-feature-foot {
+		padding: 12px 16px;
+	}
+
+	.brawnbase-library-pool {
+		flex-basis: 100%;
+		margin-left: 0;
+	}
+
+	/* The words beside the mark, the switch on a row of its own under them. */
+	.brawnbase-feature-text {
+		flex: 1 1 0;
+	}
+
+	.brawnbase-feature-control {
+		flex-basis: 100%;
+	}
+}
+
+/*
+ * The Settings screen, to the owner's canvas artboard (`plans/phase_113.md`
+ * `113.5`): the page's heading, where each setting lives, the plan's two
+ * figures, what a backup captures, the notifications, the save bar and the
+ * connection. Sizes, radii and colours are the product scale's tokens
+ * (`docs/adr/0088` d1), as on every tab.
+ */
+.brawnbase .brawnbase-settings p {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-settings .brawnbase-page-head-text p {
+	margin-top: 4px;
+}
+
+.brawnbase-settings-form {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+	margin: 0;
+}
+
+.brawnbase-settings-legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 20px;
+	padding: 14px 20px;
+}
+
+.brawnbase-settings-legend-label {
+	font-weight: 600;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase-settings-legend-item {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.brawnbase-settings .brawnbase-postbox-hndle {
+	padding: 20px 24px;
+}
+
+.brawnbase-settings-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+	gap: 16px;
+	padding: 0 24px 24px;
+}
+
+.brawnbase-settings-tile {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase .brawnbase-settings p.brawnbase-settings-eyebrow {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-settings p.brawnbase-settings-value {
+	font-size: var(--brawnbase-text-subheading);
+	line-height: var(--brawnbase-text-subheading-line-height);
+	font-weight: 600;
+}
+
+.brawnbase-settings-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px 24px;
+	padding: 20px 24px;
+	border-top: 1px solid var(--brawnbase-border);
+}
+
+.brawnbase-settings-row-center {
+	align-items: center;
+}
+
+.brawnbase-settings-label {
+	flex: 1 1 260px;
+	min-width: 0;
+}
+
+.brawnbase .brawnbase-settings-label h3 {
+	margin: 0;
+	font-size: var(--brawnbase-text-ui);
+	line-height: var(--brawnbase-text-ui-line-height);
+	font-weight: 600;
+	color: var(--brawnbase-foreground);
+}
+
+.brawnbase-settings-rules,
+.brawnbase-settings-full,
+.brawnbase-settings-components {
+	flex: 1 1 100%;
+	min-width: 0;
+}
+
+.brawnbase-settings-rules {
+	padding: 12px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-muted);
+}
+
+.brawnbase-settings-rules ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase-settings-rules li {
+	min-width: 0;
+	margin: 0;
+}
+
+.brawnbase .brawnbase-settings-rules code {
+	display: block;
+	margin: 0;
+	padding: 4px 10px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-sm);
+	background: var(--brawnbase-card);
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+	overflow-wrap: anywhere;
+}
+
+.brawnbase-settings-components {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(184px, 1fr));
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.brawnbase-settings-components li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-lg);
+}
+
+.brawnbase .brawnbase-settings-components li.is-included svg.brawnbase-icon {
+	color: var(--brawnbase-success-ink);
+}
+
+.brawnbase-settings-components li .brawnbase-meta {
+	margin-left: auto;
+}
+
+.brawnbase-settings-control {
+	flex: 1 1 360px;
+	min-width: 0;
+}
+
+.brawnbase-settings-control .brawnbase-chip {
+	max-width: 100%;
+	min-height: 32px;
+	padding-left: 12px;
+}
+
+.brawnbase .brawnbase-settings .brawnbase-chip .brawnbase-chip-input {
+	max-width: 100%;
+	min-width: 0;
+}
+
+/* Hover keeps the shared destructive wash. */
+.brawnbase-settings .brawnbase-chip-remove:not(:hover) {
+	background: linear-gradient(var(--brawnbase-accent), var(--brawnbase-accent)), var(--brawnbase-card);
+}
+
+.brawnbase-settings-add {
+	display: flex;
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.brawnbase .brawnbase-settings-add input {
+	flex: 1 1 220px;
+	min-width: 0;
+	margin: 0;
+}
+
+.brawnbase-settings-select {
+	display: flex;
+	flex: 0 1 240px;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.brawnbase-settings-select label {
+	font-weight: 600;
+}
+
+.brawnbase .brawnbase-settings-select select {
+	width: 100%;
+	max-width: 100%;
+	/* Room for wp-admin's arrow, which the shorter padding above would cover. */
+	padding-right: 28px;
+}
+
+/* The save bar stays in reach while the form is on screen. */
+.brawnbase-savebar {
+	position: sticky;
+	bottom: 16px;
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 16px;
+	border-radius: var(--brawnbase-radius-lg);
+	background: var(--brawnbase-foreground);
+	color: var(--brawnbase-card);
+	box-shadow: 0 8px 24px rgb(10 20 15 / 0.18);
+}
+
+/* So the bar never covers the control the keyboard just moved to. */
+.brawnbase-settings-form :is(a, button, input, select):not(.brawnbase-savebar *) {
+	scroll-margin-bottom: 96px;
+}
+
+.brawnbase-savebar-actions {
+	display: flex;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.brawnbase .brawnbase-savebar-actions a.button.brawnbase-savebar-discard,
+.brawnbase .brawnbase-savebar-actions a.button.brawnbase-savebar-discard:hover,
+.brawnbase .brawnbase-savebar-actions a.button.brawnbase-savebar-discard:focus {
+	background: transparent;
+	border-color: color-mix(in oklab, var(--brawnbase-card) 40%, transparent);
+	color: var(--brawnbase-card);
+}
+
+.brawnbase .brawnbase-savebar-actions a.button.brawnbase-savebar-discard:hover {
+	background: color-mix(in oklab, var(--brawnbase-card) 12%, transparent);
+}
+
+/* The teal ring would be lost against the bar. */
+.brawnbase .brawnbase-savebar-actions .button:focus-visible,
+.brawnbase .brawnbase-savebar-actions a.button.brawnbase-savebar-discard:focus-visible {
+	outline: 2px solid var(--brawnbase-card);
+	outline-offset: 2px;
+}
+
+.brawnbase-settings-danger {
+	border-color: color-mix(in oklab, var(--brawnbase-destructive) 30%, var(--brawnbase-card));
+}
+
+.brawnbase-settings-danger form {
+	margin: 0;
+}
+
+
+/*
+ * One edge for every card at WordPress's phone width (`113.5b`): the cards'
+ * heads were 16px in, their rows 20px and their bodies 24px. Last, since each
+ * tab's own rules above set its desktop edge.
+ */
+@media (max-width: 782px) {
+	.brawnbase .brawnbase-hero,
+	.brawnbase .brawnbase-state-card,
+	.brawnbase .brawnbase-paused-card,
+	.brawnbase .brawnbase-tile,
+	.brawnbase .brawnbase-library,
+	.brawnbase .brawnbase-how-checks {
+		padding: 16px;
+	}
+
+	.brawnbase .brawnbase-postbox-hndle,
+	.brawnbase .brawnbase-postbox-inside,
+	.brawnbase .brawnbase-finding-row,
+	.brawnbase .brawnbase-whats-new-head,
+	.brawnbase .brawnbase-settings-legend,
+	.brawnbase .brawnbase-settings-tiles,
+	.brawnbase .brawnbase-settings-row,
+	.brawnbase .brawnbase-cdn-body,
+	.brawnbase .brawnbase-postbox .brawnbase-table tbody tr {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
+	.brawnbase .brawnbase-postbox-inside-flush,
+	.brawnbase .brawnbase-history .brawnbase-postbox-inside-flush {
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.brawnbase .brawnbase-whats-new .brawnbase-postbox-inside-flush {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
+	.brawnbase .brawnbase-migrate-row .button {
+		justify-content: center;
+	}
+}
+
+/*
+ * Forced colours drop every fill and shadow, so what a fill or shadow alone
+ * showed (the selected tab and filter, the panels, the meters, a switch's
+ * state) gets an edge or a system colour (`113.5b`).
+ */
+@media (forced-colors: active) {
+	.brawnbase .brawnbase-nav-item[aria-current='page'],
+	.brawnbase .brawnbase-segmented,
+	.brawnbase-pool,
+	.brawnbase-savebar,
+	.brawnbase-progress,
+	.brawnbase-cdn-meter,
+	.brawnbase-switch-track {
+		outline: 1px solid CanvasText;
+		outline-offset: -1px;
+	}
+
+	.brawnbase .brawnbase-segmented input:checked + span {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	.brawnbase-progress-bar,
+	.brawnbase-cdn-meter i,
+	.brawnbase-switch input:checked + .brawnbase-switch-track {
+		forced-color-adjust: none;
+		background: Highlight;
+	}
+
+	.brawnbase-switch-thumb {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
+
+	.brawnbase .brawnbase-nav-item:focus-visible,
+	.brawnbase .brawnbase-segmented input:focus-visible + span,
+	.brawnbase-switch input:focus-visible + .brawnbase-switch-track {
+		outline: 3px solid Highlight;
+	}
+}
+
+/*
+ * ---- where the canvas departs from its own scale ----
+ * Last, and two classes deep: `.brawnbase p` sets every paragraph to the body
+ * size, whatever class the paragraph carries.
+ */
+.brawnbase .brawnbase-segmented span,
+.brawnbase .brawnbase-table .brawnbase-status-chip,
+.brawnbase .brawnbase-state-chip.brawnbase-tone-neutral,
+.brawnbase .brawnbase-field-label,
+.brawnbase .brawnbase-settings-select label,
+.brawnbase .brawnbase-meta.brawnbase-postbox-aside,
+.brawnbase .brawnbase-portability-stat .brawnbase-stat-label,
+.brawnbase .brawnbase-portability-gap,
+.brawnbase .brawnbase-roadmap-card p.brawnbase-meta,
+.brawnbase .brawnbase-settings-legend-label,
+.brawnbase .brawnbase-settings-legend-item .brawnbase-meta,
+.brawnbase .brawnbase-settings-danger .brawnbase-settings-label p.brawnbase-meta,
+.brawnbase .brawnbase-cdn-panel-head > .brawnbase-meta,
+.brawnbase .brawnbase-cdn-meter-foot {
+	font-size: var(--brawnbase-text-small);
+	line-height: var(--brawnbase-text-ui-line-height);
+}
+
+.brawnbase .brawnbase-pool p.brawnbase-meta,
+.brawnbase .brawnbase-settings-tile p.brawnbase-meta {
+	font-size: var(--brawnbase-text-ui-meta);
+	line-height: var(--brawnbase-text-ui-meta-line-height);
+}
+
+.brawnbase .brawnbase-cdn-usage > p.brawnbase-figure {
+	font-size: var(--brawnbase-text-display);
+	line-height: 1.3125;
+}
+
+.brawnbase .brawnbase-how-checks .brawnbase-history-title {
+	font-size: var(--brawnbase-text-ui-title);
+}
+
+/*
+ * ---- a site paused at a new address (`plans/phase_112.md` `112.9`) ----
+ * The containment card's frame and lists; both addresses side by side, the
+ * two answers as the pitch drew them, and *Keep paused* as a quiet link.
+ */
+
+.brawnbase-address-pair {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 4px 12px;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid var(--brawnbase-border);
+	border-radius: var(--brawnbase-radius-md);
+}
+
+.brawnbase .brawnbase-address-pair dt {
+	color: var(--brawnbase-muted-foreground);
+}
+
+.brawnbase .brawnbase-address-pair dd {
+	margin: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.brawnbase .brawnbase-address-hint {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0;
+}
+
+.brawnbase-address-choices {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.brawnbase-address-choices .brawnbase-paused-list {
+	justify-items: start;
+}
+
+.brawnbase .brawnbase-address-choices form {
+	margin: 0;
+}
+
+.brawnbase .brawnbase-address-keep {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px;
+	margin: 0;
+}
+
+@media (max-width: 782px) {
+	.brawnbase-address-choices {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
